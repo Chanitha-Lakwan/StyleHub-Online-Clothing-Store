@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleHub | Offers Observatory</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sh-night: #020617;
+            --sh-purple: #8b5cf6;
+            --sh-blue: #0ea5e9;
+            --sh-pink: #ec4899;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 15% 0%, rgba(139,92,246,0.22), transparent 55%),
+                        radial-gradient(circle at 80% 0%, rgba(14,165,233,0.18), transparent 50%),
+                        var(--sh-night);
+            color: #e2e8f0;
+            min-height: 100vh;
+        }
+        header nav a { color: #cbd5f5; transition: color .2s ease; }
+        header nav a:hover { color: white; }
+        .page-shell { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .hero-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:2rem; align-items:center; }
+        .hero-panel { border-radius:36px; padding:3rem; background:rgba(3,7,18,.85); border:1px solid rgba(255,255,255,.08); box-shadow:0 35px 90px rgba(5,12,30,.7); }
+        .hero-visual { border-radius:36px; overflow:hidden; min-height:420px; position:relative; }
+        .hero-visual img { width:100%; height:100%; object-fit:cover; }
+        .accent-pill { border-radius:999px; border:1px solid rgba(255,255,255,.2); padding:.35rem 1rem; letter-spacing:.2em; text-transform:uppercase; font-size:.75rem; display:inline-flex; align-items:center; gap:.4rem; }
+        .cta-primary { background:linear-gradient(135deg,#0ea5e9,#8b5cf6); color:#0f172a; font-weight:600; border-radius:999px; padding:.9rem 1.4rem; }
+        .cta-secondary { border:1px solid rgba(255,255,255,.3); border-radius:999px; padding:.9rem 1.4rem; }
+        .ticker { display:flex; gap:1rem; flex-wrap:wrap; }
+        .ticker-item { flex:1; border:1px dashed rgba(255,255,255,.2); border-radius:18px; padding:1rem; background:rgba(12,17,35,.8); }
+        .offers-shell { margin-top:4rem; border-radius:38px; background:rgba(3,7,18,.9); border:1px solid rgba(255,255,255,.08); padding:2.5rem; }
+        .offer-card { border:1px solid rgba(255,255,255,.08); border-radius:30px; padding:1.5rem; background:rgba(15,23,42,.85); display:flex; flex-direction:column; gap:1rem; }
+        .offer-card img { border-radius:24px; height:220px; object-fit:cover; width:100%; }
+        footer { margin-top:4rem; padding:3rem 0 2rem; border-top:1px solid rgba(255,255,255,.1); background:rgba(2,6,23,.85); }
+        .cart-sidebar { transform:translateX(100%); transition:transform .3s ease; background:rgba(5,9,25,.96); }
+        .cart-sidebar.open { transform:translateX(0); }
+        .quick-view-modal { opacity:0; visibility:hidden; transition:opacity .3s ease; }
+        .quick-view-modal.open, #checkoutModal.open { opacity:1; visibility:visible; }
+        .filter-sidebar { transform:translateX(-100%); transition:transform .3s ease; }
+        .filter-sidebar.open { transform:translateX(0); }
+        .profile-panel {
+            position:fixed;
+            top:4.5rem;
+            right:1.5rem;
+            width:420px;
+            max-width:calc(100vw - 2rem);
+            background:rgba(5,9,25,.95);
+            border-radius:1.5rem;
+            box-shadow:0 25px 50px -12px rgba(15,23,42,.6);
+            padding:1.25rem 1.5rem;
+            z-index:60;
+            border:1px solid rgba(255,255,255,.08);
+            max-height:520px;
+            overflow-y:auto;
+        }
+        .profile-panel.hidden { display:none; }
+    </style>
+</head>
+<body th:attr="data-authenticated=${currentUser != null}">
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-[rgba(8,1,22,0.8)] border-b border-white/10">
+    <div class="page-shell py-4 flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <a href="/" th:href="@{/}" class="text-2xl font-semibold">
+                Style<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-violet-200 to-amber-200">Hub</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm">
+                <a href="/" th:href="@{/}">Home</a>
+                <a href="/women" th:href="@{/women}">Women</a>
+                <a href="/men" th:href="@{/men}">Men</a>
+                <a href="/accessories" th:href="@{/accessories}">Accessories</a>
+                <a href="/offers" th:href="@{/offers}">Offers</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="text-white/80"><i class="far fa-heart text-lg"></i></button>
+            <button id="cartBtn" class="relative text-white/80">
+                <i class="fas fa-shopping-bag text-lg"></i>
+                <span id="cartCount" class="absolute -top-2 -right-2 bg-pink-400 text-slate-900 rounded-full w-5 h-5 text-xs flex items-center justify-center">0</span>
+            </button>
+            <button id="profileBtn" class="text-white/80 text-lg">
+                <i class="far fa-user"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page-shell py-12 space-y-16">
+    <section class="hero-grid">
+        <div class="hero-panel space-y-6">
+            <span class="accent-pill"><span class="w-2 h-2 bg-purple-300 rounded-full animate-pulse"></span>Offer Observatory</span>
+            <h1 class="text-4xl md:text-5xl font-semibold leading-tight">Stack codes, loyalty sparks, bundle boosts.</h1>
+            <p class="text-slate-300">Every reward is engineered to layer—starter codes, Sparks tiers, capsule bundles, and flash drops.</p>
+            <div class="flex flex-wrap gap-3">
+                <a href="#live-offers" class="cta-primary flex items-center gap-2">View live offers <i class="fas fa-arrow-down text-sm"></i></a>
+                <a href="/profile" th:href="@{/profile}" class="cta-secondary flex items-center gap-2">Manage rewards <i class="fas fa-arrow-up-right-from-square text-xs"></i></a>
+            </div>
+            <div class="ticker">
+                <div class="ticker-item">
+                    <p class="text-xs uppercase tracking-[0.3em] text-cyan-200">Code</p>
+                    <div class="flex items-center justify-between">
+                        <strong>STYLESTART</strong>
+                        <span class="text-cyan-200 font-semibold">30% off</span>
+                    </div>
+                </div>
+                <div class="ticker-item">
+                    <p class="text-xs uppercase tracking-[0.3em] text-pink-200">Bundles</p>
+                    <div class="flex items-center justify-between">
+                        <strong>Capsule trio</strong>
+                        <span class="text-pink-200 font-semibold">Save $80</span>
+                    </div>
+                </div>
+                <div class="ticker-item">
+                    <p class="text-xs uppercase tracking-[0.3em] text-purple-200">Sparks+</p>
+                    <div class="flex items-center justify-between">
+                        <strong>Friday double</strong>
+                        <span class="text-purple-200 font-semibold">2× points</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=1200&q=80" alt="Offers">
+            <div class="absolute bottom-6 left-6 right-6 flex items-center justify-between text-sm">
+                <p>Flash countdown · refreshes 6× daily</p>
+                <span class="border border-white/30 rounded-full px-3 py-1">Next drop 03:42</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="offers-shell space-y-10" id="live-offers">
+        <div class="flex flex-col gap-2">
+            <p class="text-sm tracking-[0.4em] text-purple-200 uppercase">Live offers</p>
+            <h2 class="text-3xl font-semibold">Curated incentives ready to stack</h2>
+        </div>
+        <div th:if="${#lists.isEmpty(offers)}" class="border border-dashed border-white/20 rounded-3xl p-10 text-center text-slate-400">No live offers yet. Check back soon for fresh drops.</div>
+        <div th:if="${!#lists.isEmpty(offers)}" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6">
+            <article class="offer-card"
+                     th:each="offer : ${offers}"
+                     data-product-card="true"
+                     th:attr="data-product-id=${'offer-' + offer.id},
+                              data-product-name=${offer.title},
+                              data-product-category=${offer.category},
+                              data-product-price=${offer.price},
+                              data-product-old-price=${offer.originalPrice != null ? offer.originalPrice : offer.price},
+                              data-product-description=${offer.description},
+                              data-product-image=${offer.imageUrl},
+                              data-product-sizes=${'Free'},
+                              data-product-stock=${25},
+                              data-product-colors=${'[{&quot;name&quot;:&quot;Classic&quot;,&quot;value&quot;:&quot;#111827&quot;}]'}">
+                <div class="flex items-center justify-between">
+                    <span class="px-3 py-1 rounded-full text-xs font-semibold" th:classappend="' ' + (${offer.badgeColor} != null ? ${offer.badgeColor} : 'bg-purple-500/20 text-purple-200')" th:text="${offer.badgeLabel != null ? offer.badgeLabel : 'Featured'}">Featured</span>
+                    <p class="text-2xl font-semibold" th:text="${'₹' + #numbers.formatInteger(offer.price,3,'COMMA')}">₹0</p>
+                </div>
+                <img th:src="${offer.imageUrl}" alt="Offer" class="w-full">
+                <div class="space-y-2">
+                    <h3 class="text-lg font-semibold" th:text="${offer.title}">Offer title</h3>
+                    <p class="text-sm text-slate-400 line-clamp-2" th:text="${offer.description != null ? offer.description : 'Add a short highlight to entice shoppers.'}">Description</p>
+                </div>
+                <div class="flex items-center justify-between text-sm">
+                    <p class="text-slate-500 line-through" th:text="${offer.originalPrice != null ? '₹' + #numbers.formatInteger(offer.originalPrice,3,'COMMA') : ' '}"/>
+                    <span class="text-emerald-300 font-semibold" th:text="${offer.promoCode != null ? 'Use ' + offer.promoCode : 'Limited offer'}">Use CODE</span>
+                </div>
+                <div class="flex items-center justify-between">
+                    <span class="text-xs text-slate-400">Tap bag to auto-add</span>
+                    <button class="add-to-cart-btn bg-gradient-to-r from-purple-500 to-pink-500 text-white w-11 h-11 rounded-full flex items-center justify-center"
+                            th:attr="data-product-id=${'offer-' + offer.id}">
+                        <i class="fas fa-shopping-bag text-sm"></i>
+                    </button>
+                </div>
+            </article>
+        </div>
+    </section>
+
+    <section class="offers-shell space-y-8">
+        <div class="flex flex-col md:flex-row gap-8">
+            <div class="flex-1 space-y-4">
+                <p class="text-sm tracking-[0.4em] text-purple-200">Rewards roadmap</p>
+                <h2 class="text-3xl font-semibold">How Sparks+ tiers unlock value</h2>
+                <ul class="space-y-3 text-slate-300">
+                    <li class="flex items-start gap-3"><span class="text-purple-300"><i class="fas fa-crown"></i></span> Gold: 2× accessories points every Friday.</li>
+                    <li class="flex items-start gap-3"><span class="text-cyan-300"><i class="fas fa-truck-fast"></i></span> Platinum: Same-day courier in metro hubs.</li>
+                    <li class="flex items-start gap-3"><span class="text-pink-300"><i class="fas fa-seedling"></i></span> Earth credit: Trade-in olds fits for up to ₹1,200 credit.</li>
+                </ul>
+            </div>
+            <div class="flex-1 space-y-4">
+                <p class="text-sm tracking-[0.4em] text-purple-200">Bundle builder</p>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div class="border border-white/10 rounded-3xl p-4">
+                        <p class="text-sm text-slate-400">Gifting trio</p>
+                        <h3 class="text-xl font-semibold">Weekend reset kit</h3>
+                        <p class="text-pink-200 text-sm mt-2">₹3,499 · save ₹1,800</p>
+                    </div>
+                    <div class="border border-white/10 rounded-3xl p-4">
+                        <p class="text-sm text-slate-400">Motion pack</p>
+                        <h3 class="text-xl font-semibold">Motion+ set</h3>
+                        <p class="text-pink-200 text-sm mt-2">₹4,599 · save ₹2,000</p>
+                    </div>
+                    <div class="border border-white/10 rounded-3xl p-4">
+                        <p class="text-sm text-slate-400">Remote kit</p>
+                        <h3 class="text-xl font-semibold">Hybrid desk edit</h3>
+                        <p class="text-pink-200 text-sm mt-2">₹2,999 · save ₹1,700</p>
+                    </div>
+                    <div class="border border-white/10 rounded-3xl p-4">
+                        <p class="text-sm text-slate-400">Lounge trio</p>
+                        <h3 class="text-xl font-semibold">Cloud knit combo</h3>
+                        <p class="text-pink-200 text-sm mt-2">₹3,999 · save ₹1,200</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="page-shell grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+            <h3 class="text-2xl font-semibold">StyleHub</h3>
+            <p class="text-slate-400 mt-3">Perks engineered for conscious wardrobes.</p>
+        </div>
+        <div>
+            <p class="text-sm tracking-[0.4em] text-purple-200">Quick links</p>
+            <ul class="mt-3 space-y-2 text-slate-300">
+                <li><a href="/women" th:href="@{/women}" class="hover:text-white">Women</a></li>
+                <li><a href="/men" th:href="@{/men}" class="hover:text-white">Men</a></li>
+                <li><a href="/accessories" th:href="@{/accessories}" class="hover:text-white">Accessories</a></li>
+                <li><a href="/profile" th:href="@{/profile}" class="hover:text-white">Profile</a></li>
+            </ul>
+        </div>
+        <div>
+            <p class="text-sm tracking-[0.4em] text-purple-200">Newsletter</p>
+            <p class="text-slate-400 mt-3 text-sm">Unlock invite-only offers and first dibs on private sales.</p>
+            <div class="mt-4 flex">
+                <input type="email" placeholder="Email" class="flex-1 rounded-l-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none">
+                <button class="rounded-r-2xl bg-purple-400 text-slate-900 px-4">Join</button>
+            </div>
+        </div>
+    </div>
+    <p class="text-center text-slate-500 text-xs mt-8">&copy; 2024 StyleHub. All rights reserved.</p>
+</footer>
+
+<!-- Profile Panel -->
+<div id="profilePanel" class="profile-panel hidden" th:if="${currentUser != null}">
+    <div class="flex items-start justify-between mb-3">
+        <div>
+            <p class="text-xs uppercase text-purple-200">Signed in as</p>
+            <p class="text-lg font-semibold" id="profileName" th:text="${currentUser.fullName}">Ava Harper</p>
+            <p class="text-sm text-slate-400" id="profileEmail" th:text="${currentUser.email}">ava@stylehub.com</p>
+        </div>
+        <button id="closeProfileBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="profileMessage" class="hidden text-sm font-medium px-4 py-3 rounded-xl border mb-3"></div>
+    <form id="profileDetailsForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs uppercase text-slate-400 font-semibold">Full Name
+                <input type="text" name="fullName" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.fullName}" required>
+            </label>
+            <label class="text-xs uppercase text-slate-400 font-semibold">Email
+                <input type="email" name="email" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.email}" required>
+            </label>
+        </div>
+        <label class="text-xs uppercase text-slate-400 font-semibold">Phone
+            <input type="tel" name="phoneNumber" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.phoneNumber}">
+        </label>
+        <button type="submit" class="w-full bg-white/10 text-white py-2.5 rounded-xl font-semibold">Save changes</button>
+    </form>
+    <form id="passwordForm" class="space-y-3 border-t border-white/10 pt-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs uppercase text-slate-400 font-semibold">Current Password
+                <input type="password" name="currentPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+            </label>
+            <label class="text-xs uppercase text-slate-400 font-semibold">New Password
+                <input type="password" name="newPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+            </label>
+        </div>
+        <label class="text-xs uppercase text-slate-400 font-semibold">Confirm Password
+            <input type="password" name="confirmPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+        </label>
+        <button type="submit" class="w-full border border-white/15 text-white py-2.5 rounded-xl font-semibold">Update password</button>
+    </form>
+    <button id="logoutBtn" class="w-full mt-4 bg-red-500/20 text-red-300 py-2.5 rounded-xl font-semibold">Log Out</button>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="quick-view-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-[rgba(6,9,25,.95)] border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-xs uppercase tracking-[0.4em] text-purple-200">Secure checkout</p>
+                <h3 class="text-2xl font-semibold">Delivery & Payment</h3>
+            </div>
+            <button id="closeCheckoutModal" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="checkoutForm" class="space-y-4">
+            <label class="text-sm text-slate-300">Full Name
+                <input type="text" name="fullName" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Email
+                <input type="email" name="email" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Phone Number
+                <input type="tel" name="phoneNumber" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Delivery Address
+                <textarea name="deliveryAddress" rows="3" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required></textarea>
+            </label>
+            <label class="text-sm text-slate-300">Payment Receipt
+                <input type="file" name="receipt" accept="image/*,application/pdf" class="mt-2 w-full rounded-xl bg-white/5 border border-dashed border-white/20 px-4 py-3" required>
+            </label>
+            <div class="flex justify-end gap-3 pt-4 border-t border-white/10">
+                <button type="button" id="cancelCheckoutModal" class="cta-secondary">Cancel</button>
+                <button type="submit" class="cta-primary">Confirm payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Shopping Cart Sidebar -->
+<div id="cartSidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full md:w-96 shadow-2xl z-50 overflow-y-auto">
+    <div class="p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-white">Your Cart</h3>
+            <button id="closeCartBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cartItems" class="space-y-4">
+            <p class="text-sm text-slate-400 text-center py-6">Your cart is empty. Start styling your look.</p>
+        </div>
+        <div class="border-t border-white/10 pt-4 space-y-2">
+            <div class="flex justify-between text-sm"><span>Subtotal</span><span id="cartSubtotal">₹0.00</span></div>
+            <div class="flex justify-between text-sm"><span>Shipping</span><span id="cartShipping">₹0.00</span></div>
+            <div class="flex justify-between text-lg font-semibold"><span>Total</span><span id="cartTotal">₹0.00</span></div>
+            <button id="cartCheckoutBtn" class="cta-primary w-full justify-center mt-4">Checkout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<div id="quickViewModal" class="quick-view-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-[rgba(6,9,25,.95)] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-semibold">Quick View</h3>
+            <button id="closeQuickViewBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <img id="quickViewImage" src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80" alt="Product" class="w-full rounded-2xl">
+            </div>
+            <div class="space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p id="quickViewCategory" class="text-xs uppercase tracking-[0.4em] text-purple-200">Category</p>
+                        <h2 id="quickViewTitle" class="text-3xl font-semibold">Product Title</h2>
+                    </div>
+                    <span id="quickViewBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-purple-500/30 text-purple-100">Badge</span>
+                </div>
+                <div class="flex items-center text-sm text-slate-400 gap-2">
+                    <div id="quickViewStars" class="flex text-amber-300"></div>
+                    <span id="quickViewReviews">(0) 0 reviews</span>
+                </div>
+                <div>
+                    <span id="quickViewPrice" class="text-3xl font-bold text-white">₹0.00</span>
+                    <span id="quickViewOldPrice" class="text-lg text-slate-500 line-through ml-3 hidden">₹0.00</span>
+                </div>
+                <p id="quickViewDescription" class="text-slate-300">Detailed description will appear here.</p>
+                <div>
+                    <h4 class="font-semibold mb-2">Size</h4>
+                    <div id="quickViewSizes" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Color</h4>
+                    <div id="quickViewColors" class="flex flex-wrap gap-3"></div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex border border-white/10 rounded-xl overflow-hidden">
+                        <button id="quickViewDecrease" class="px-4 py-2 text-white/70">-</button>
+                        <span id="quickViewQty" class="px-4 py-2 font-semibold">1</span>
+                        <button id="quickViewIncrease" class="px-4 py-2 text-white/70">+</button>
+                    </div>
+                    <button id="quickViewAddToCart" class="flex-1 cta-primary justify-center">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Sidebar -->
+<div id="filterSidebar" class="filter-sidebar fixed top-0 left-0 h-full w-80 bg-[rgba(6,9,25,.95)] border-r border-white/10 shadow-2xl z-50 overflow-y-auto">
+    <div class="p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-semibold">Filters</h3>
+            <button id="closeFilterBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="space-y-5">
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-purple-200">Category</p>
+                <div class="space-y-2 mt-3 text-slate-300">
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-purple-400">Codes</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-purple-400">Bundles</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-purple-400">Rewards</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-purple-400">Flash</label>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-purple-200">Discount</p>
+                <div class="space-y-2 mt-3 text-slate-300">
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-purple-400">Under 20%</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-purple-400">20% - 40%</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-purple-400">40% - 60%</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-purple-400">60%+</label>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button class="cta-primary flex-1 justify-center">Apply</button>
+            <button class="cta-secondary flex-1 justify-center">Reset</button>
+        </div>
+    </div>
+</div>
+
+<div id="overlay" class="fixed inset-0 bg-black/70 z-40 hidden"></div>
+
+<script src="/js/shop-core.js"></script>
+</body>
+</html>

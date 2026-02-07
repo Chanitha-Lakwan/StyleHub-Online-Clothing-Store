@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StyleHub | Modern Wardrobe Studio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sh-night: #030014;
+            --sh-ink: #050f2b;
+            --sh-iris: #6366f1;
+            --sh-candy: #ec4899;
+            --sh-mint: #34d399;
+            --sh-cloud: #f8fafc;
+            --sh-stroke: rgba(255, 255, 255, 0.12);
+            --sh-glow: rgba(99, 102, 241, 0.35);
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 20% 20%, rgba(99,102,241,0.18), transparent 50%),
+                        radial-gradient(circle at 80% 0%, rgba(236,72,153,0.16), transparent 45%),
+                        var(--sh-night);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        .page-shell { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .frosted-card {
+            backdrop-filter: blur(18px);
+            background: rgba(15, 23, 42, 0.6);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 32px;
+            box-shadow: 0 20px 70px rgba(5, 15, 43, 0.65);
+        }
+        .accent-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.4rem 1rem;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            font-size: 0.8rem;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+        .cta-primary {
+            background: linear-gradient(135deg, var(--sh-iris), var(--sh-candy));
+            color: white;
+            padding: 0.95rem 1.8rem;
+            border-radius: 999px;
+            font-weight: 600;
+            transition: transform 0.25s ease, box-shadow 0.25s ease;
+            box-shadow: 0 20px 40px rgba(99, 102, 241, 0.35);
+        }
+        .cta-primary:hover { transform: translateY(-2px) scale(1.01); }
+        .cta-secondary {
+            border-radius: 999px;
+            padding: 0.95rem 1.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            font-weight: 600;
+        }
+        header nav a {
+            color: #cbd5f5;
+            font-weight: 500;
+            transition: color 0.2s ease;
+        }
+        header nav a:hover { color: white; }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            align-items: center;
+        }
+        .hero-visual {
+            position: relative;
+            min-height: 380px;
+            border-radius: 30px;
+            overflow: hidden;
+            box-shadow: 0 25px 80px rgba(0, 0, 0, 0.6);
+        }
+        .hero-visual img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: saturate(1.1);
+        }
+        .hero-visual::after {
+            content: "";
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(2,6,23,0) 0%, rgba(2,6,23,0.65) 100%);
+        }
+        .stat-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 1rem;
+            margin-top: 1.5rem;
+        }
+        .stat-card {
+            border-radius: 18px;
+            padding: 1.25rem;
+            border: 1px solid rgba(255, 255, 255, 0.12);
+            background: rgba(15, 23, 42, 0.65);
+        }
+        .stat-card h4 { font-size: 2rem; font-weight: 700; }
+        .scroll-section {
+            margin-top: 4rem;
+            padding: 3rem;
+            border-radius: 34px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(7, 11, 27, 0.82);
+        }
+        .badge {
+            padding: 0.35rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+        .badge-pink { background: rgba(236, 72, 153, 0.15); color: #fb76c1; }
+        .badge-green { background: rgba(52, 211, 153, 0.15); color: #8af2cd; }
+        .badge-blue { background: rgba(59, 130, 246, 0.15); color: #93c5fd; }
+        .panel-stack {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 1.25rem;
+        }
+        .panel {
+            padding: 1.6rem;
+            border-radius: 22px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            background: rgba(12, 19, 38, 0.75);
+            min-height: 180px;
+        }
+        .product-hub {
+            margin-top: 4rem;
+            border-radius: 38px;
+            background: linear-gradient(135deg, rgba(8,47,73,0.8), rgba(15,23,42,0.95));
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            padding: 3rem 2rem;
+        }
+        .filter-pills {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .filter-pills button {
+            border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            padding: 0.45rem 1.25rem;
+            font-size: 0.9rem;
+            color: #000000;
+        }
+        .highlight-grid {
+            margin-top: 4rem;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.5rem;
+        }
+        .highlight-card {
+            border-radius: 28px;
+            padding: 2rem;
+            background: rgba(15, 23, 42, 0.75);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .community-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 1.25rem;
+        }
+        footer {
+            margin-top: 4rem;
+            padding: 3rem 0 2rem;
+            background: rgba(3, 7, 18, 0.85);
+            border-top: 1px solid rgba(255, 255, 255, 0.08);
+        }
+        .cart-sidebar {
+            transform: translateX(100%);
+            transition: transform 0.3s ease;
+            background: rgba(7, 11, 27, 0.98);
+        }
+        .cart-sidebar.open { transform: translateX(0); }
+        .quick-view-modal, .checkout-modal {
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.3s ease;
+        }
+        .quick-view-modal.open,
+        #checkoutModal.open {
+            opacity: 1;
+            visibility: visible;
+        }
+        .filter-sidebar {
+            transform: translateX(-100%);
+            transition: transform 0.3s ease;
+        }
+        .filter-sidebar.open {
+            transform: translateX(0);
+        }
+        .profile-panel {
+            position: fixed;
+            top: 4.5rem;
+            right: 1.5rem;
+            width: 420px;
+            max-width: calc(100vw - 2rem);
+            background: rgba(3, 7, 18, 0.95);
+            border-radius: 1.5rem;
+            box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.65);
+            padding: 1.25rem 1.5rem;
+            z-index: 60;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            max-height: 520px;
+            overflow-y: auto;
+        }
+        .profile-panel.hidden { display: none; }
+    </style>
+</head>
+<body class="text-slate-100" th:attr="data-authenticated=${currentUser != null}">
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-[rgba(8,1,22,0.8)] border-b border-white/10">
+    <div class="page-shell py-4 flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <a href="/" th:href="@{/}" class="text-2xl font-semibold">
+                Style<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-violet-200 to-amber-200">Hub</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm">
+                <a href="/" th:href="@{/}">Home</a>
+                <a href="/women" th:href="@{/women}">Women</a>
+                <a href="/men" th:href="@{/men}">Men</a>
+                <a href="/accessories" th:href="@{/accessories}">Accessories</a>
+                <a href="/offers" th:href="@{/offers}">Offers</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="text-white/80"><i class="far fa-heart text-lg"></i></button>
+            <button id="cartBtn" class="relative text-white/80">
+                <i class="fas fa-shopping-bag text-lg"></i>
+                <span id="cartCount" class="absolute -top-2 -right-2 bg-pink-400 text-slate-900 rounded-full w-5 h-5 text-xs flex items-center justify-center">0</span>
+            </button>
+            <button id="profileBtn" class="text-white/80 text-lg">
+                <i class="far fa-user"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page-shell py-12 space-y-16">
+    <section class="hero-grid">
+        <div>
+            <span class="accent-pill"><span class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></span>New drop live</span>
+            <h1 class="text-4xl md:text-5xl font-semibold mt-6 leading-tight">
+                Elevated silhouettes, thoughtful textures, curated weekly capsules.
+            </h1>
+            <p class="text-slate-300 mt-5 text-lg">
+                StyleHub blends boutique tailoring with tech-enabled fittings so you can build a wardrobe that feels effortless, expressive, and ready for every room you walk into.
+            </p>
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="/women" th:href="@{/women}" class="cta-primary flex items-center gap-2">
+                    Explore Capsules <i class="fas fa-arrow-trend-up text-sm"></i>
+                </a>
+                <a href="/offers" th:href="@{/offers}" class="cta-secondary flex items-center gap-2">
+                    Offers Studio <i class="fas fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+            </div>
+            <div class="stat-grid">
+                <div class="stat-card">
+                    <h4>92%</h4>
+                    <p class="text-slate-400 text-sm">Sustainable fabrics across current edit</p>
+                </div>
+                <div class="stat-card">
+                    <h4>48h</h4>
+                    <p class="text-slate-400 text-sm">Express dispatch for metro cities</p>
+                </div>
+                <div class="stat-card">
+                    <h4>4.9/5</h4>
+                    <p class="text-slate-400 text-sm">Community verdict on latest releases</p>
+                </div>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <img src="https://images.unsplash.com/photo-1524504388940-b1c1722653e1?auto=format&fit=crop&w=1200&q=80" alt="StyleHub editorial">
+            <div class="absolute bottom-6 left-6 right-6 flex items-center justify-between text-sm">
+                <div>
+                    <p class="font-semibold">Weekend atelier</p>
+                    <p class="text-white/70">Shot in Dumbo, BK</p>
+                </div>
+                <div class="flex items-center gap-2 text-white/80 text-xs">
+                    <span class="badge badge-pink">Limited</span>
+                    <span class="badge badge-green">Tailored</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-section">
+        <div class="flex flex-col lg:flex-row gap-6 items-center">
+            <div class="space-y-4 flex-1">
+                <span class="badge badge-blue">Studio brief</span>
+                <h2 class="text-3xl font-semibold">Seasonless layers with runway attitude.</h2>
+                <p class="text-slate-300">
+                    Soft suiting, architectural knitwear, tech-luxe outerwear, and artful accessories drop every Friday. Each style is vetted by our stylists and prototyped with adaptive fits.
+                </p>
+                <div class="panel-stack">
+                    <article class="panel">
+                        <p class="text-xs uppercase tracking-[0.3em] text-indigo-300">Fabric lab</p>
+                        <h3 class="mt-3 text-xl font-semibold">Traceable wool + recycled satin lining</h3>
+                        <p class="text-slate-400 mt-2">Temperature adaptive with minimal creasing.</p>
+                    </article>
+                    <article class="panel">
+                        <p class="text-xs uppercase tracking-[0.3em] text-rose-300">Sizing cloud</p>
+                        <h3 class="mt-3 text-xl font-semibold">Every look ships with digital tailoring notes</h3>
+                        <p class="text-slate-400 mt-2">Share your measurements, we adjust before dispatch.</p>
+                    </article>
+                </div>
+            </div>
+            <div class="flex-1 frosted-card p-6 space-y-4 w-full">
+                <div class="flex items-center justify-between">
+                    <p class="text-sm tracking-[0.4em] text-teal-200">Offer stack</p>
+                    <span class="text-lg font-semibold">This week</span>
+                </div>
+                <ul class="space-y-3">
+                    <li class="flex items-center justify-between text-sm">
+                        <div>
+                            <p class="text-white font-semibold">STYLESTART</p>
+                            <p class="text-white/60">First checkout</p>
+                        </div>
+                        <span class="badge badge-green">30% off</span>
+                    </li>
+                    <li class="flex items-center justify-between text-sm">
+                        <div>
+                            <p class="text-white font-semibold">Modular layers</p>
+                            <p class="text-white/60">Bundle any 3</p>
+                        </div>
+                        <span class="badge badge-pink">Save $60</span>
+                    </li>
+                    <li class="flex items-center justify-between text-sm">
+                        <div>
+                            <p class="text-white font-semibold">Sparks Friday</p>
+                            <p class="text-white/60">Rewards club</p>
+                        </div>
+                        <span class="badge badge-blue">2× points</span>
+                    </li>
+                </ul>
+                <button class="cta-secondary w-full mt-4">Copy all perks</button>
+            </div>
+        </div>
+    </section>
+
+    <section class="product-hub space-y-8">
+        <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+            <div>
+                <p class="text-sm tracking-[0.4em] text-indigo-200 uppercase">Featured products</p>
+                <h2 class="text-3xl font-semibold mt-2">Curated catalog that adapts to your edits.</h2>
+            </div>
+            <div id="productCategoryFilters" class="filter-pills">
+                <button data-category="ALL" class="bg-white/10">All</button>
+                <button data-category="Women">Women</button>
+                <button data-category="Men">Men</button>
+                <button data-category="Accessories">Accessories</button>
+            </div>
+        </div>
+        <div id="productGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+        <p id="productGridEmptyState" class="text-center text-white/60 hidden">New pieces are loading. Check back soon.</p>
+        <div class="text-center">
+            <button id="loadMoreBtn" class="cta-secondary inline-flex items-center gap-2">
+                Load more styles <i class="fas fa-arrow-down"></i>
+            </button>
+        </div>
+    </section>
+
+    <section class="highlight-grid">
+        <article class="highlight-card">
+            <span class="badge badge-green">Community</span>
+            <h3 class="text-2xl font-semibold mt-4">48k insiders</h3>
+            <p class="text-slate-400 mt-2">Weekly fittings with stylists, at-home tailoring credits, and closet build sessions through the StyleHub app.</p>
+        </article>
+        <article class="highlight-card">
+            <span class="badge badge-pink">Editor pick</span>
+            <h3 class="text-2xl font-semibold mt-4">Runway to routine</h3>
+            <p class="text-slate-400 mt-2">Italian merino twin-set with detachable sleeves and satin piping.</p>
+        </article>
+        <article class="highlight-card">
+            <span class="badge badge-blue">Sustainability</span>
+            <h3 class="text-2xl font-semibold mt-4">Trace everything</h3>
+            <p class="text-slate-400 mt-2">QR-coded hang tags share fiber journey, factory partners, and care routes.</p>
+        </article>
+    </section>
+
+    <section class="scroll-section space-y-10">
+        <div class="flex flex-col lg:flex-row gap-10">
+            <div class="flex-1 space-y-4">
+                <p class="text-sm tracking-[0.4em] text-indigo-200">Community love</p>
+                <h2 class="text-3xl font-semibold">Press rewind on formulaic shopping.</h2>
+                <p class="text-slate-300">Testimonials, rapid feedback modules, and concierge notes power our merch decisions.</p>
+                <div class="community-grid" id="publicFeedbackList"></div>
+                <p id="publicFeedbackEmpty" class="text-slate-400 text-sm hidden">Be the first to share how StyleHub fits into your story.</p>
+                <p id="publicFeedbackStatus" class="text-slate-400 text-xs uppercase tracking-[0.3em]"></p>
+            </div>
+            <div class="flex-1 frosted-card p-8">
+                <h3 class="text-2xl font-semibold">Share feedback</h3>
+                <p class="text-slate-400 mt-2 mb-6">Two-minute form. Stylists are pinged instantly.</p>
+                <form id="feedbackForm" data-contact-form data-contact-topic="Customer Feedback" class="space-y-4">
+                    <input name="fullName" type="text" placeholder="Full name" class="w-full rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none" required>
+                    <input name="email" type="email" placeholder="Email" class="w-full rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none" required>
+                    <select name="experience" class="w-full rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none">
+                        <option value="">Recent experience</option>
+                        <option>Online order</option>
+                        <option>Tailoring</option>
+                        <option>Concierge</option>
+                    </select>
+                    <textarea name="message" rows="4" placeholder="Drop your thoughts..." class="w-full rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none" required></textarea>
+                    <div data-contact-status class="hidden text-sm font-semibold rounded-2xl px-4 py-3"></div>
+                    <button type="submit" class="cta-primary w-full justify-center">Send</button>
+                </form>
+            </div>
+        </div>
+    </section>
+
+    <section class="scroll-section space-y-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="flex-1 space-y-4">
+                <p class="text-sm tracking-[0.4em] text-indigo-200">Concierge</p>
+                <h2 class="text-3xl font-semibold">Need a stylist? We're a message away.</h2>
+                <p class="text-slate-300">Sizing, wholesale, collaborations, or press—our studio responds in one business day.</p>
+                <ul class="space-y-3 text-slate-300">
+                    <li class="flex items-center gap-3"><i class="fas fa-map-marker-alt text-indigo-300"></i> 123 Fashion Street, Soho, New York</li>
+                    <li class="flex items-center gap-3"><i class="fas fa-envelope text-indigo-300"></i> hello@stylehub.com</li>
+                    <li class="flex items-center gap-3"><i class="fas fa-phone text-indigo-300"></i> +1 (212) 555-0140</li>
+                </ul>
+            </div>
+            <div class="flex-1 frosted-card p-8">
+                <h3 class="text-2xl font-semibold">Message the studio</h3>
+                <form id="contactForm" data-contact-form data-contact-topic="General Inquiry" class="space-y-4">
+                    <input name="fullName" type="text" placeholder="Full name" class="w-full rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none" required>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <input name="email" type="email" placeholder="Email" class="rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none" required>
+                        <input name="phoneNumber" type="tel" placeholder="Phone" class="rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none">
+                    </div>
+                    <textarea name="message" rows="4" placeholder="How can we help?" class="w-full rounded-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none" required></textarea>
+                    <div data-contact-status class="hidden text-sm font-semibold rounded-2xl px-4 py-3"></div>
+                    <button type="submit" class="cta-primary w-full justify-center">Send message</button>
+                </form>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="page-shell grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+            <h3 class="text-2xl font-semibold">StyleHub</h3>
+            <p class="text-slate-400 mt-3">Modern wardrobe lab blending designer detail with conscious production.</p>
+        </div>
+        <div>
+            <p class="text-sm tracking-[0.3em] text-indigo-200 uppercase">Quick links</p>
+            <ul class="mt-3 space-y-2 text-slate-300">
+                <li><a href="/women" th:href="@{/women}" class="hover:text-white">Women</a></li>
+                <li><a href="/men" th:href="@{/men}" class="hover:text-white">Men</a></li>
+                <li><a href="/accessories" th:href="@{/accessories}" class="hover:text-white">Accessories</a></li>
+                <li><a href="/offers" th:href="@{/offers}" class="hover:text-white">Offers</a></li>
+            </ul>
+        </div>
+        <div>
+            <p class="text-sm tracking-[0.3em] text-indigo-200 uppercase">Newsletter</p>
+            <p class="text-slate-400 mt-3 text-sm">Drops, invites, and private fittings straight to your inbox.</p>
+            <div class="mt-4 flex">
+                <input type="email" placeholder="Email" class="flex-1 rounded-l-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none">
+                <button class="rounded-r-2xl bg-indigo-500 px-4">Join</button>
+            </div>
+        </div>
+    </div>
+    <div class="text-center text-slate-500 text-sm mt-8">&copy; 2024 StyleHub. All rights reserved.</div>
+</footer>
+
+<!-- Profile Panel -->
+<div id="profilePanel" class="profile-panel hidden" th:if="${currentUser != null}">
+    <div class="flex items-start justify-between mb-3">
+        <div>
+            <p class="text-xs uppercase text-slate-400">Signed in as</p>
+            <p class="text-lg font-semibold" id="profileName" th:text="${currentUser.fullName}">Ava Harper</p>
+            <p class="text-sm text-slate-400" id="profileEmail" th:text="${currentUser.email}">ava@stylehub.com</p>
+        </div>
+        <button id="closeProfileBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="profileMessage" class="hidden text-sm font-medium px-4 py-3 rounded-xl border mb-3"></div>
+    <form id="profileDetailsForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs uppercase text-slate-400 font-semibold">Full Name
+                <input type="text" name="fullName" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.fullName}" required>
+            </label>
+            <label class="text-xs uppercase text-slate-400 font-semibold">Email
+                <input type="email" name="email" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.email}" required>
+            </label>
+        </div>
+        <label class="text-xs uppercase text-slate-400 font-semibold">Phone
+            <input type="tel" name="phoneNumber" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.phoneNumber}">
+        </label>
+        <button type="submit" class="w-full bg-white/10 text-white py-2.5 rounded-xl font-semibold">Save changes</button>
+    </form>
+    <form id="passwordForm" class="space-y-3 border-t border-white/10 pt-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs uppercase text-slate-400 font-semibold">Current Password
+                <input type="password" name="currentPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+            </label>
+            <label class="text-xs uppercase text-slate-400 font-semibold">New Password
+                <input type="password" name="newPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+            </label>
+        </div>
+        <label class="text-xs uppercase text-slate-400 font-semibold">Confirm Password
+            <input type="password" name="confirmPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+        </label>
+        <button type="submit" class="w-full border border-white/15 text-white py-2.5 rounded-xl font-semibold">Update password</button>
+    </form>
+    <button id="logoutBtn" class="w-full mt-4 bg-red-500/20 text-red-300 py-2.5 rounded-xl font-semibold">Log Out</button>
+</div>
+
+<!-- Shopping Cart Sidebar -->
+<div id="cartSidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full md:w-96 shadow-2xl z-50 overflow-y-auto">
+    <div class="p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-white">Your Cart</h3>
+            <button id="closeCartBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cartItems" class="space-y-4">
+            <p class="text-sm text-slate-400  text-center py-6">Your cart is empty. Start styling your look.</p>
+        </div>
+        <div class="border-t border-white/10 pt-4 space-y-2">
+            <div class="flex justify-between text-sm"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+            <div class="flex justify-between text-sm"><span>Shipping</span><span id="cartShipping">$0.00</span></div>
+            <div class="flex justify-between text-lg font-semibold"><span>Total</span><span id="cartTotal">$0.00</span></div>
+            <button id="cartCheckoutBtn" class="cta-primary w-full justify-center mt-4">Checkout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<div id="quickViewModal" class="quick-view-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-[rgba(3,7,18,0.95)] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-semibold">Quick View</h3>
+            <button id="closeQuickViewBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <img id="quickViewImage" src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80" alt="Product" class="w-full rounded-2xl">
+            </div>
+            <div class="space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p id="quickViewCategory" class="text-xs uppercase tracking-[0.4em] text-indigo-200">Category</p>
+                        <h2 id="quickViewTitle" class="text-3xl font-semibold">Product Title</h2>
+                    </div>
+                    <span id="quickViewBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-indigo-500/30 text-indigo-200">Badge</span>
+                </div>
+                <div class="flex items-center text-sm text-slate-400 gap-2">
+                    <div id="quickViewStars" class="flex text-amber-300"></div>
+                    <span id="quickViewReviews">(0) 0 reviews</span>
+                </div>
+                <div>
+                    <span id="quickViewPrice" class="text-3xl font-bold text-white">$0.00</span>
+                    <span id="quickViewOldPrice" class="text-lg text-slate-500 line-through ml-3 hidden">$0.00</span>
+                </div>
+                <p id="quickViewDescription" class="text-slate-300">Detailed description will appear here.</p>
+                <div>
+                    <h4 class="font-semibold mb-2">Size</h4>
+                    <div id="quickViewSizes" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Color</h4>
+                    <div id="quickViewColors" class="flex flex-wrap gap-3"></div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex border border-white/10 rounded-xl overflow-hidden">
+                        <button id="quickViewDecrease" class="px-4 py-2 text-white/70">-</button>
+                        <span id="quickViewQty" class="px-4 py-2 font-semibold">1</span>
+                        <button id="quickViewIncrease" class="px-4 py-2 text-white/70">+</button>
+                    </div>
+                    <button id="quickViewAddToCart" class="flex-1 cta-primary justify-center">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="quick-view-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-[rgba(3,7,18,0.95)] border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-xs uppercase tracking-[0.4em] text-indigo-200">Secure checkout</p>
+                <h3 class="text-2xl font-semibold">Delivery & Payment</h3>
+            </div>
+            <button id="closeCheckoutModal" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="checkoutForm" class="space-y-4">
+            <label class="text-sm text-slate-300">Full Name
+                <input type="text" name="fullName" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Email
+                <input type="email" name="email" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Phone Number
+                <input type="tel" name="phoneNumber" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Delivery Address
+                <textarea name="deliveryAddress" rows="3" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required></textarea>
+            </label>
+            <label class="text-sm text-slate-300">Payment Receipt
+                <input type="file" name="receipt" accept="image/*,application/pdf" class="mt-2 w-full rounded-xl bg-white/5 border border-dashed border-white/20 px-4 py-3" required>
+            </label>
+            <div class="flex justify-end gap-3 pt-4 border-t border-white/10">
+                <button type="button" id="cancelCheckoutModal" class="cta-secondary">Cancel</button>
+                <button type="submit" class="cta-primary">Confirm payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Filter Sidebar -->
+<div id="filterSidebar" class="filter-sidebar fixed top-0 left-0 h-full w-80 bg-[rgba(3,7,18,0.95)] border-r border-white/10 shadow-2xl z-50 overflow-y-auto">
+    <div class="p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-semibold">Filters</h3>
+            <button id="closeFilterBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="space-y-5">
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-indigo-200">Category</p>
+                <div class="space-y-2 mt-3 text-slate-300">
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-indigo-400">Women</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-indigo-400">Men</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-indigo-400">Accessories</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-indigo-400">Footwear</label>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-indigo-200">Price</p>
+                <div class="space-y-2 mt-3 text-slate-300">
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-indigo-400">Under $50</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-indigo-400">$50 - $100</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-indigo-400">$100 - $200</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-indigo-400">$200+</label>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button class="cta-primary flex-1 justify-center">Apply</button>
+            <button class="cta-secondary flex-1 justify-center">Reset</button>
+        </div>
+    </div>
+</div>
+
+<div id="overlay" class="fixed inset-0 bg-black/70 z-40 hidden"></div>
+
+<script>
+    window.stylehubConfig = {
+        featuredProducts: [
+            {
+                id: 'prod-summer-linen-dress',
+                name: 'Summer Linen Dress',
+                category: 'Women',
+                price: 49.99,
+                oldPrice: 69.99,
+                rating: 4.6,
+                reviews: 42,
+                image: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?auto=format&fit=crop&w=900&q=80',
+                badge: { text: 'SALE', colorClass: 'bg-red-500' },
+                sizes: ['XS', 'S', 'M', 'L', 'XL'],
+                colors: [
+                    { name: 'Poppy', value: '#f87171' },
+                    { name: 'Ivory', value: '#fef3c7' },
+                    { name: 'Midnight', value: '#1f2937' }
+                ],
+                description: 'Lightweight linen with a flowy silhouette designed for high-summer days.',
+                stock: 18
+            },
+            {
+                id: 'prod-denim-utility-jacket',
+                name: 'Denim Utility Jacket',
+                category: 'Women',
+                price: 84.5,
+                rating: 4.4,
+                reviews: 31,
+                image: 'https://images.unsplash.com/photo-1503342217505-b0a15ec3261c?auto=format&fit=crop&w=900&q=80',
+                badge: { text: 'NEW', colorClass: 'bg-emerald-500' },
+                sizes: ['XS', 'S', 'M', 'L'],
+                colors: [
+                    { name: 'Washed Indigo', value: '#475569' },
+                    { name: 'Charcoal', value: '#1f2937' }
+                ],
+                description: 'Structured denim with utilitarian pockets and a modern cropped fit.',
+                stock: 12
+            },
+            {
+                id: 'prod-soft-cotton-tee',
+                name: 'Soft Cotton Tee',
+                category: 'Essentials',
+                price: 24.99,
+                rating: 5,
+                reviews: 121,
+                image: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?auto=format&fit=crop&w=900&q=80',
+                badge: { text: 'BESTSELLER', colorClass: 'bg-sky-500' },
+                sizes: ['XS', 'S', 'M', 'L', 'XL'],
+                colors: [
+                    { name: 'Cloud', value: '#f5f5f5' },
+                    { name: 'Olive', value: '#4d7c0f' },
+                    { name: 'Deep Navy', value: '#1e3a8a' }
+                ],
+                description: 'Premium combed cotton tee with a relaxed drape and breathable feel.',
+                stock: 36
+            }
+        ],
+        defaultVariants: {
+            sizes: ['XS', 'S', 'M', 'L', 'XL'],
+            colors: [
+                { name: 'Midnight', value: '#0f172a' },
+                { name: 'Stone', value: '#cbd5f5' },
+                { name: 'Rose', value: '#f472b6' }
+            ]
+        },
+        productBatchSize: 8,
+        shippingRate: 5.99,
+        productsEndpoint: '/api/products',
+        categoryFilters: ['ALL', 'Women', 'Men', 'Accessories']
+    };
+</script>
+<script src="/js/shop-core.js"></script>
+</body>
+</html>

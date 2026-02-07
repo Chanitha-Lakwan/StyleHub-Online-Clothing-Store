@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login | StyleHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+        .page-shell { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        header nav a { color: #cbd5f5; transition: color 0.2s ease; }
+        header nav a:hover { color: white; }
+        .glass-effect {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        .floating {
+            animation: floating 3s ease-in-out infinite;
+        }
+        @keyframes floating {
+            0% { transform: translate(0, 0px); }
+            50% { transform: translate(0, 15px); }
+            100% { transform: translate(0, -0px); }
+        }
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        @keyframes pulse {
+            0% { transform: scale(0.95); }
+            70% { transform: scale(1); }
+            100% { transform: scale(0.95); }
+        }
+        .slide-in {
+            animation: slideIn 0.5s ease-out;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .input-glow:focus {
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.3);
+        }
+        .tab-active {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .text-gray-900 {
+            --tw-text-opacity: 1;
+            color: rgb(255 255 255);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col" th:data-active-tab="${activeTab != null ? activeTab : 'signin'}">
+
+<main class="flex-1 flex items-center justify-center p-4 relative">
+    <!-- Background Elements -->
+    <div class="fixed top-10 left-10 w-20 h-20 bg-white bg-opacity-10 rounded-full floating"></div>
+    <div class="fixed bottom-20 right-20 w-16 h-16 bg-white bg-opacity-10 rounded-full floating" style="animation-delay: 1.5s;"></div>
+    <div class="fixed top-1/3 right-1/4 w-12 h-12 bg-white bg-opacity-10 rounded-full floating" style="animation-delay: 2.5s;"></div>
+    
+    <div class="container max-w-4xl mx-auto">
+        <div class="mb-6 space-y-3">
+            <div th:if="${successMessage}" class="glass-effect text-white px-4 py-3 rounded-2xl border border-white border-opacity-30 flex items-center">
+                <i class="fas fa-check-circle text-green-300 mr-3"></i>
+                <span th:text="${successMessage}">Success message</span>
+            </div>
+            <div th:if="${signinErrorMessage}" class="glass-effect text-white px-4 py-3 rounded-2xl border border-white border-opacity-30 flex items-center">
+                <i class="fas fa-exclamation-triangle text-yellow-300 mr-3"></i>
+                <span th:text="${signinErrorMessage}">Error message</span>
+            </div>
+            <div th:if="${signupErrorMessage}" class="glass-effect text-white px-4 py-3 rounded-2xl border border-white border-opacity-30 flex items-center">
+                <i class="fas fa-exclamation-triangle text-yellow-300 mr-3"></i>
+                <span th:text="${signupErrorMessage}">Error message</span>
+            </div>
+            <div th:if="${signinErrors != null}" class="glass-effect text-white px-4 py-3 rounded-2xl border border-white border-opacity-30">
+                <div class="flex items-start">
+                    <i class="fas fa-info-circle text-yellow-300 mr-3 mt-1"></i>
+                    <div>
+                        <p class="font-semibold mb-1">Please fix the following:</p>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li th:each="err : ${signinErrors.allErrors}" th:text="${err.defaultMessage}">signin error</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <div th:if="${signupErrors != null}" class="glass-effect text-white px-4 py-3 rounded-2xl border border-white border-opacity-30">
+                <div class="flex items-start">
+                    <i class="fas fa-info-circle text-yellow-300 mr-3 mt-1"></i>
+                    <div>
+                        <p class="font-semibold mb-1">Please fix the following:</p>
+                        <ul class="list-disc list-inside space-y-1 text-sm">
+                            <li th:each="err : ${signupErrors.allErrors}" th:text="${err.defaultMessage}">signup error</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 items-center">
+            <!-- Left Side - Brand & Visual -->
+            <div class="text-center lg:text-left slide-in">
+                <div class="mb-8">
+                    <h1 class="text-5xl font-bold text-white mb-4">Style<span class="text-yellow-300">Hub</span></h1>
+                    <p class="text-white text-xl opacity-90">Where Fashion Meets Elegance</p>
+                </div>
+                
+                <div class="relative">
+                    <div class="glass-effect rounded-2xl p-6 mb-6 transform rotate-2">
+                        <div class="bg-white rounded-xl p-4 transform -rotate-1">
+                            <img src="https://i.pinimg.com/1200x/b7/55/79/b755793a03207876cb13ea096ff7e905.jpg" 
+                                 alt="Fashion" class="w-full h-48 object-cover rounded-lg">
+                        </div>
+                    </div>
+                    
+                    <div class="glass-effect rounded-2xl p-4 transform -rotate-1 absolute -bottom-6 -right-6">
+                        <div class="flex items-center space-x-2 text-white">
+                            <div class="flex text-yellow-400">
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star"></i>
+                                <i class="fas fa-star-half-alt"></i>
+                            </div>
+                            <span>4.8/5 from 2k+ reviews</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="mt-12 grid grid-cols-3 gap-4 text-white">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold">200+</div>
+                        <div class="text-sm opacity-80">Designer Brands</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold">5k+</div>
+                        <div class="text-sm opacity-80">Happy Customers</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold">24/7</div>
+                        <div class="text-sm opacity-80">Support</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Right Side - Login Form -->
+            <div class="slide-in" style="animation-delay: 0.2s;">
+                <div class="glass-effect rounded-3xl shadow-2xl overflow-hidden">
+                    <div class="p-8">
+                        <!-- Header -->
+                        <div class="text-center mb-8">
+                            <h2 class="text-2xl font-bold text-white" id="form-title">Welcome Back!</h2>
+                            <p class="text-white opacity-80 mt-2" id="form-subtitle">Sign in to your account</p>
+                        </div>
+
+                        <!-- Toggle Buttons -->
+                        <div class="flex mb-6 bg-white bg-opacity-20 rounded-xl p-1">
+                            <button id="signin-tab" class="flex-1 py-3 rounded-lg font-semibold transition duration-300 text-white"
+                                    th:classappend="${activeTab == null || activeTab == 'signin'} ? ' tab-active' : ' opacity-70 hover:opacity-100'">
+                                Sign In
+                            </button>
+                            <button id="signup-tab" class="flex-1 py-3 rounded-lg font-semibold transition duration-300 text-white"
+                                    th:classappend="${activeTab == 'signup'} ? ' tab-active' : ' opacity-70 hover:opacity-100'">
+                                Sign Up
+                            </button>
+                        </div>
+
+                        <!-- Sign In Form -->
+                        <form id="signin-form"
+                              class="form-container space-y-6"
+                              th:classappend="${activeTab == 'signup'} ? ' hidden' : ''"
+                              th:action="@{/auth/signin}"
+                              method="post"
+                              th:object="${signinForm}">
+                            <div class="space-y-4">
+                                <div class="relative">
+                                    <i class="far fa-envelope absolute left-4 top-4 text-white opacity-70"></i>
+                                    <input type="email" id="signin-email" name="email"
+                                           class="w-full bg-white bg-opacity-10 border border-white border-opacity-30 text-white rounded-xl pl-12 pr-4 py-4 input-glow focus:outline-none placeholder-white placeholder-opacity-60" 
+                                           placeholder="Email Address" required
+                                           th:value="*{email}">
+                                </div>
+
+                                <div class="relative">
+                                    <i class="fas fa-lock absolute left-4 top-4 text-white opacity-70"></i>
+                                    <input type="password" id="signin-password" name="password"
+                                           class="w-full bg-white bg-opacity-10 border border-white border-opacity-30 text-white rounded-xl pl-12 pr-12 py-4 input-glow focus:outline-none placeholder-white placeholder-opacity-60" 
+                                           placeholder="Password" required
+                                           th:value="*{password}">
+                                    <button type="button" class="toggle-password absolute right-4 top-4 text-white opacity-70 hover:opacity-100">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="flex items-center justify-between">
+                                <label class="flex items-center text-white opacity-80">
+                                    <input type="checkbox" id="remember" class="h-4 w-4 text-blue-500 rounded bg-white bg-opacity-10">
+                                    <span class="ml-2 text-sm">Remember me</span>
+                                </label>
+                                <a href="#" class="text-white opacity-80 hover:opacity-100 text-sm">Forgot password?</a>
+                            </div>
+
+                            <button type="submit" class="w-full bg-white text-purple-600 hover:bg-gray-100 py-4 rounded-xl font-semibold transition duration-300 transform hover:scale-105 pulse">
+                                Sign In
+                            </button>
+                        </form>
+
+                        <!-- Sign Up Form -->
+                        <form id="signup-form"
+                              class="form-container space-y-6"
+                              th:classappend="${activeTab == 'signup'} ? '' : ' hidden'"
+                              th:action="@{/auth/signup}"
+                              method="post"
+                              th:object="${signupForm}">
+                            <div class="space-y-4">
+                                <div class="relative">
+                                    <i class="far fa-user absolute left-4 top-4 text-white opacity-70"></i>
+                                    <input type="text" id="signup-name" name="fullName"
+                                           class="w-full bg-white bg-opacity-10 border border-white border-opacity-30 text-white rounded-xl pl-12 pr-4 py-4 input-glow focus:outline-none placeholder-white placeholder-opacity-60" 
+                                           placeholder="Full Name" required
+                                           th:value="*{fullName}">
+                                </div>
+
+                                <div class="relative">
+                                    <i class="far fa-envelope absolute left-4 top-4 text-white opacity-70"></i>
+                                    <input type="email" id="signup-email" name="email"
+                                           class="w-full bg-white bg-opacity-10 border border-white border-opacity-30 text-white rounded-xl pl-12 pr-4 py-4 input-glow focus:outline-none placeholder-white placeholder-opacity-60" 
+                                           placeholder="Email Address" required
+                                           th:value="*{email}">
+                                </div>
+
+                                <div class="relative">
+                                    <i class="fas fa-lock absolute left-4 top-4 text-white opacity-70"></i>
+                                    <input type="password" id="signup-password" name="password"
+                                           class="w-full bg-white bg-opacity-10 border border-white border-opacity-30 text-white rounded-xl pl-12 pr-12 py-4 input-glow focus:outline-none placeholder-white placeholder-opacity-60" 
+                                           placeholder="Password" required
+                                           th:value="*{password}">
+                                    <button type="button" class="toggle-password absolute right-4 top-4 text-white opacity-70 hover:opacity-100">
+                                        <i class="far fa-eye"></i>
+                                    </button>
+                                </div>
+
+                                <div class="relative">
+                                    <i class="fas fa-lock absolute left-4 top-4 text-white opacity-70"></i>
+                                    <input type="password" id="signup-confirm-password" name="confirmPassword"
+                                           class="w-full bg-white bg-opacity-10 border border-white border-opacity-30 text-white rounded-xl pl-12 pr-4 py-4 input-glow focus:outline-none placeholder-white placeholder-opacity-60" 
+                                           placeholder="Confirm Password" required
+                                           th:value="*{confirmPassword}">
+                                </div>
+                            </div>
+
+                            <div class="flex items-center">
+                                <input type="checkbox" id="terms" class="h-4 w-4 text-blue-500 rounded bg-white bg-opacity-10" required>
+                                <label for="terms" class="ml-2 text-sm text-white opacity-80">
+                                    I agree to the <a href="#" class="text-white hover:underline">Terms & Conditions</a>
+                                </label>
+                            </div>
+
+                            <button type="submit" class="w-full bg-white text-purple-600 hover:bg-gray-100 py-4 rounded-xl font-semibold transition duration-300 transform hover:scale-105">
+                                Create Account
+                            </button>
+                        </form>
+
+                        <!-- Back to Home -->
+                        <div class="text-center mt-6">
+                            <a th:href="@{/}" class="text-white opacity-80 hover:opacity-100 inline-flex items-center transition duration-300">
+                                <i class="fas fa-arrow-left mr-2"></i>
+                                <span>Back to Home</span>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+    <script th:inline="javascript">
+        document.addEventListener('DOMContentLoaded', function() {
+            const signinTab = document.getElementById('signin-tab');
+            const signupTab = document.getElementById('signup-tab');
+            const signinForm = document.getElementById('signin-form');
+            const signupForm = document.getElementById('signup-form');
+            const formTitle = document.getElementById('form-title');
+            const formSubtitle = document.getElementById('form-subtitle');
+            const togglePasswordButtons = document.querySelectorAll('.toggle-password');
+            const initialTab = document.body.dataset.activeTab || 'signin';
+
+            setActiveForm(initialTab);
+
+            signinTab.addEventListener('click', () => setActiveForm('signin'));
+            signupTab.addEventListener('click', () => setActiveForm('signup'));
+
+            function setActiveForm(formType) {
+                if (formType === 'signin') {
+                    signinTab.classList.add('tab-active');
+                    signinTab.classList.remove('opacity-70');
+                    signupTab.classList.remove('tab-active');
+                    signupTab.classList.add('opacity-70');
+                    signinForm.classList.remove('hidden');
+                    signupForm.classList.add('hidden');
+                    formTitle.textContent = 'Welcome Back!';
+                    formSubtitle.textContent = 'Sign in to your account';
+                } else {
+                    signupTab.classList.add('tab-active');
+                    signupTab.classList.remove('opacity-70');
+                    signinTab.classList.remove('tab-active');
+                    signinTab.classList.add('opacity-70');
+                    signupForm.classList.remove('hidden');
+                    signinForm.classList.add('hidden');
+                    formTitle.textContent = 'Join StyleHub!';
+                    formSubtitle.textContent = 'Create your account';
+                }
+
+                document.body.dataset.activeTab = formType;
+            }
+
+            togglePasswordButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const input = this.parentElement.querySelector('input');
+                    const type = input.getAttribute('type') === 'password' ? 'text' : 'password';
+                    input.setAttribute('type', type);
+                    this.innerHTML = type === 'password' ? '<i class="far fa-eye"></i>' : '<i class="far fa-eye-slash"></i>';
+                });
+            });
+
+            const inputs = document.querySelectorAll('input');
+            inputs.forEach(input => {
+                input.addEventListener('focus', function() {
+                    this.parentElement.classList.add('transform', 'scale-105');
+                });
+                input.addEventListener('blur', function() {
+                    this.parentElement.classList.remove('transform', 'scale-105');
+                });
+            });
+        });
+    </script>
+<script src="/js/shop-core.js"></script>
+</body>
+</html>

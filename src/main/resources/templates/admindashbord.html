@@ -1,0 +1,1546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard | StyleHub</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-slate-950 min-h-screen text-white">
+<div class="min-h-screen flex">
+    <aside class="w-72 bg-slate-900 border-r border-slate-800 flex flex-col">
+        <div class="px-6 py-8 border-b border-slate-800">
+            <h1 class="text-2xl font-bold tracking-wide">Style<span class="text-fuchsia-400">Hub</span></h1>
+            <p class="text-slate-400 text-sm mt-1">Admin Center</p>
+        </div>
+        <nav class="flex-1 px-4 py-6 space-y-1 text-sm font-medium">
+            <a href="#overview" data-nav-target="overview" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-chart-pie w-5 text-fuchsia-300"></i> Overview
+            </a>
+            <a href="#orders" data-nav-target="orders" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-bag-shopping w-5"></i> Orders
+            </a>
+            <a href="#inventory" data-nav-target="inventory" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-shirt w-5"></i> Inventory
+            </a>
+            <a href="#customers" data-nav-target="customers" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-users w-5"></i> Customers
+            </a>
+            <a href="#contact" data-nav-target="contact" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-envelope w-5"></i> Recent Messages
+            </a>
+            <a href="#feedback" data-nav-target="feedback" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-comment-dots w-5"></i> Customer Feedback
+            </a>
+            <a href="#campaigns" data-nav-target="campaigns" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-bullhorn w-5"></i> Campaigns
+            </a>
+            <a href="#offers" data-nav-target="offers" class="flex items-center gap-3 px-4 py-3 rounded-xl text-slate-300 hover:bg-slate-800 transition">
+                <i class="fa-solid fa-tags w-5"></i> Offers
+            </a>
+        </nav>
+        <div class="px-6 py-6 border-t border-slate-800 text-sm text-slate-400">
+            <p>&copy; <span id="year"></span> StyleHub</p>
+        </div>
+    </aside>
+
+    <main class="flex-1 px-10 py-8 space-y-8">
+        <header class="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+            <div>
+                <p class="text-sm uppercase tracking-wide text-slate-400">Welcome back</p>
+                <h2 class="text-3xl font-semibold mt-1">Admin Overview</h2>
+            </div>
+            <div class="flex gap-3">
+                <a href="/" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-200 hover:bg-slate-800 inline-flex items-center justify-center">
+                    Website
+                </a>
+                <button id="openProductModal" class="px-4 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-semibold">
+                    Add Product
+                </button>
+            </div>
+        </header>
+
+        <section id="overview" tabindex="-1" class="grid grid-cols-1 md:grid-cols-2 2xl:grid-cols-4 gap-6 scroll-mt-6">
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-slate-400">Total Revenue</p>
+                        <p id="statsTotalRevenue" class="text-2xl font-semibold mt-2">$0.00</p>
+                    </div>
+                    <span id="statsRevenueChange" class="text-emerald-400 text-sm font-semibold">--</span>
+                </div>
+                <div class="mt-6 h-2 bg-slate-800 rounded-full">
+                    <div class="w-3/4 h-full bg-gradient-to-r from-fuchsia-400 to-amber-300 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-slate-400">Orders Today</p>
+                        <p id="statsOrdersToday" class="text-2xl font-semibold mt-2">0</p>
+                    </div>
+                    <span id="statsOrdersChange" class="text-emerald-400 text-sm font-semibold">--</span>
+                </div>
+                <div class="mt-6 h-2 bg-slate-800 rounded-full">
+                    <div class="w-2/3 h-full bg-gradient-to-r from-sky-400 to-emerald-300 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-slate-400">New Customers</p>
+                        <p id="statsNewCustomers" class="text-2xl font-semibold mt-2">0</p>
+                    </div>
+                    <span id="statsCustomersChange" class="text-emerald-400 text-sm font-semibold">last 7d</span>
+                </div>
+                <div class="mt-6 h-2 bg-slate-800 rounded-full">
+                    <div class="w-1/2 h-full bg-gradient-to-r from-purple-400 to-pink-400 rounded-full"></div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 shadow">
+                <div class="flex justify-between items-center">
+                    <div>
+                        <p class="text-sm text-slate-400">Open Tickets</p>
+                        <p class="text-2xl font-semibold mt-2">27</p>
+                    </div>
+                    <span class="text-rose-400 text-sm font-semibold">-3%</span>
+                </div>
+                <div class="mt-6 h-2 bg-slate-800 rounded-full">
+                    <div class="w-1/3 h-full bg-gradient-to-r from-rose-400 to-orange-400 rounded-full"></div>
+                </div>
+            </div>
+        </section>
+
+        <section id="campaigns" tabindex="-1" class="grid grid-cols-1 lg:grid-cols-3 gap-6 scroll-mt-6">
+            <div class="lg:col-span-2 bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <div>
+                        <p class="text-sm text-slate-400">This Week</p>
+                        <h3 class="text-xl font-semibold">Sales Overview</h3>
+                    </div>
+                    <button class="text-sm text-slate-400 hover:text-white">View report</button>
+                </div>
+                <div class="space-y-4">
+                    <div class="flex justify-between text-sm">
+                        <span>Premium Collection</span>
+                        <span class="text-emerald-300 font-semibold">+$18,430</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full">
+                        <div class="w-4/5 h-full bg-gradient-to-r from-fuchsia-400 to-cyan-300 rounded-full"></div>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span>Essentials Line</span>
+                        <span class="text-emerald-300 font-semibold">+$11,210</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full">
+                        <div class="w-2/3 h-full bg-gradient-to-r from-amber-400 to-lime-300 rounded-full"></div>
+                    </div>
+                    <div class="flex justify-between text-sm">
+                        <span>Accessories</span>
+                        <span class="text-emerald-300 font-semibold">+$7,540</span>
+                    </div>
+                    <div class="w-full h-2 bg-slate-800 rounded-full">
+                        <div class="w-1/2 h-full bg-gradient-to-r from-sky-400 to-indigo-400 rounded-full"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6">
+                <div class="flex items-center justify-between mb-6">
+                    <h3 class="text-xl font-semibold">Live Alerts</h3>
+                    <span class="text-xs uppercase bg-slate-800 px-3 py-1 rounded-full">Auto</span>
+                </div>
+                <div class="space-y-4 text-sm">
+                    <div class="p-4 bg-slate-800/60 rounded-xl">
+                        <p class="text-amber-300 font-semibold">Low stock</p>
+                        <p class="text-slate-400 mt-1">Luxe Silk Dress (12 units left)</p>
+                    </div>
+                    <div class="p-4 bg-slate-800/60 rounded-xl">
+                        <p class="text-emerald-300 font-semibold">Top performer</p>
+                        <p class="text-slate-400 mt-1">Urban Essentials Jacket (+37%)</p>
+                    </div>
+                    <div class="p-4 bg-slate-800/60 rounded-xl">
+                        <p class="text-rose-300 font-semibold">Return rate high</p>
+                        <p class="text-slate-400 mt-1">Classic Denim Fit (6.7%)</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="offers" tabindex="-1" class="bg-gradient-to-br from-indigo-900/40 via-slate-900 to-slate-950 border border-slate-800 rounded-3xl p-8 scroll-mt-6 space-y-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+                <div>
+                    <p class="text-sm uppercase tracking-[0.35em] text-indigo-300">Offers hub</p>
+                    <h3 class="text-3xl font-semibold text-white mt-2">Curate discounted drops</h3>
+                    <p class="text-slate-400 mt-3 max-w-2xl">
+                        Mirror what shoppers see on the offers page: spotlight cards, promo messaging, and seasonal stories.
+                        Use the builder on the right to prototype new offer tiles before syncing them to the storefront.
+                    </p>
+                </div>
+            </div>
+
+            <div class="grid gap-6 lg:grid-cols-2">
+                <div class="bg-white/95 rounded-3xl p-6 shadow-inner shadow-gray-200/60 text-slate-900">
+                    <div class="flex items-center justify-between mb-4">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.35em] text-gray-400">Live preview</p>
+                            <h4 class="text-xl font-semibold">Featured offer cards</h4>
+                        </div>
+                        <span class="px-4 py-2 rounded-full text-sm font-semibold bg-slate-900 text-white">offers.html</span>
+                    </div>
+                    <div id="offerPreviewList" class="grid gap-4"></div>
+                </div>
+
+                <div class="bg-slate-900/80 border border-slate-800 rounded-3xl p-6">
+                    <div class="flex items-center justify-between mb-6">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.35em] text-slate-400">Builder</p>
+                            <h4 class="text-2xl font-semibold text-white">Add offer product</h4>
+                        </div>
+                        <span id="offerFormStatus" class="text-sm text-emerald-300 hidden">Saved</span>
+                    </div>
+                    <form id="offerForm" class="space-y-4">
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="text-sm text-slate-300 block">
+                                Product name
+                                <input type="text" name="title" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </label>
+                            <label class="text-sm text-slate-300 block">
+                                Category
+                                <select name="category" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="">Select</option>
+                                    <option value="Women">Women</option>
+                                    <option value="Men">Men</option>
+                                    <option value="Accessories">Accessories</option>
+                                    <option value="Footwear">Footwear</option>
+                                    <option value="Unisex">Unisex</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <label class="text-sm text-slate-300 block">
+                                Offer price (₹)
+                                <input type="number" min="0" name="price" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </label>
+                            <label class="text-sm text-slate-300 block">
+                                Original price (₹)
+                                <input type="number" min="0" name="originalPrice" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </label>
+                            <label class="text-sm text-slate-300 block">
+                                Promo code
+                                <input type="text" name="promoCode" id="offerPromoCode" value="GLOW20" class="mt-2 w-full uppercase tracking-[0.4em] text-center rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </label>
+                        </div>
+                        <label class="text-sm text-slate-300 block">
+                            Highlight description
+                            <textarea name="description" rows="3" class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" placeholder="One-liner shown below the title"></textarea>
+                        </label>
+                        <label class="text-sm text-slate-300 block">
+                            Image URL
+                            <input type="url" name="imageUrl" placeholder="https://images.unsplash.com/..." class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                        </label>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <label class="text-sm text-slate-300 block">
+                                Badge label
+                                <input type="text" name="badgeLabel" placeholder="Eco Drop" class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                            </label>
+                            <label class="text-sm text-slate-300 block">
+                                Badge style
+                                <select name="badgeColor" class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                                    <option value="bg-emerald-50 text-emerald-600">Emerald</option>
+                                    <option value="bg-blue-50 text-blue-600">Blue</option>
+                                    <option value="bg-rose-50 text-rose-600">Rose</option>
+                                    <option value="bg-amber-50 text-amber-600">Amber</option>
+                                    <option value="bg-indigo-50 text-indigo-600">Indigo</option>
+                                </select>
+                            </label>
+                        </div>
+                        <div class="flex justify-end gap-3">
+                            <button type="button" id="offerCancelEdit" class="px-6 py-3 rounded-2xl border border-slate-600 text-slate-200 hover:bg-slate-800 transition hidden">
+                                Cancel edit
+                            </button>
+                            <button type="submit" id="offerFormSubmitBtn" class="px-6 py-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold transition">
+                                Add to preview
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </section>
+
+        <section id="contact" tabindex="-1" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <p class="text-sm uppercase tracking-wide text-slate-400">Inbox</p>
+                    <h3 class="text-2xl font-semibold">Recent Messages</h3>
+                </div>
+                <div class="text-slate-400 text-sm" id="contactMessagesStatus">Loading messages...</div>
+            </div>
+            <div id="contactMessagesList" class="space-y-4"></div>
+            <div id="contactMessagesEmptyState" class="text-center py-10 text-slate-500 text-sm hidden">
+                No messages yet. Encourage shoppers to reach out via the home page.
+            </div>
+        </section>
+        <section id="feedback" tabindex="-1" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <p class="text-sm uppercase tracking-wide text-slate-400">Customer Feedback</p>
+                    <h3 class="text-2xl font-semibold">Sent from homepage</h3>
+                </div>
+                <div class="text-slate-400 text-sm" id="feedbackMessagesStatus">Waiting for submissions...</div>
+            </div>
+            <div id="feedbackMessagesList" class="space-y-4"></div>
+            <div id="feedbackMessagesEmptyState" class="text-center py-10 text-slate-500 text-sm hidden">
+                No feedback has been sent yet. Invite shoppers to share their thoughts.
+            </div>
+        </section>
+
+        <section id="orders" tabindex="-1" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <p class="text-sm uppercase tracking-wide text-slate-400">Fulfillment</p>
+                    <h3 class="text-2xl font-semibold">Recent Orders</h3>
+                </div>
+                <div class="text-slate-400 text-sm" id="ordersTableStatus">Loading orders...</div>
+            </div>
+            <div id="ordersList" class="space-y-4">
+            </div>
+            <div id="ordersEmptyState" class="text-center py-10 text-slate-500 text-sm hidden">
+                No orders have been placed yet.
+            </div>
+        </section>
+
+        <section id="inventory" tabindex="-1" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-6">
+                <div class="flex items-center justify-between mb-6">
+                <div>
+                    <p class="text-sm uppercase tracking-wide text-slate-400">Inventory</p>
+                    <h3 class="text-2xl font-semibold">Recent Products</h3>
+                </div>
+                <div class="text-slate-400 text-sm" id="productTableStatus">Loading products...</div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead>
+                        <tr class="text-slate-400 uppercase text-xs tracking-wide">
+                            <th class="py-3 pr-4">Product</th>
+                            <th class="py-3 pr-4">Category</th>
+                            <th class="py-3 pr-4">Price</th>
+                            <th class="py-3 pr-4">Stock</th>
+                            <th class="py-3 pr-4">Status</th>
+                            <th class="py-3 pr-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="productTableBody" class="divide-y divide-slate-800 text-slate-100">
+                        <!-- Rows injected dynamically -->
+                    </tbody>
+                </table>
+                <div id="productEmptyState" class="text-center py-10 text-slate-500 text-sm hidden">
+                    No products yet. Use “Add Product” to get started.
+                </div>
+            </div>
+        </section>
+
+        <section id="customers" tabindex="-1" class="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-6">
+            <div class="flex items-center justify-between mb-6">
+                <div>
+                    <p class="text-sm uppercase tracking-wide text-slate-400">Users</p>
+                    <h3 class="text-2xl font-semibold">Registered Accounts</h3>
+                </div>
+                <div class="text-slate-400 text-sm" id="usersTableStatus">Loading users...</div>
+            </div>
+            <div class="overflow-x-auto">
+                <table class="min-w-full text-left text-sm">
+                    <thead class="text-slate-400 uppercase text-xs tracking-wide">
+                        <tr>
+                            <th class="py-3 pr-4">ID</th>
+                            <th class="py-3 pr-4">Name</th>
+                            <th class="py-3 pr-4">Email</th>
+                            <th class="py-3 pr-4">Phone</th>
+                            <th class="py-3 pr-4 text-right">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody" class="divide-y divide-slate-800 text-slate-100"></tbody>
+                </table>
+                <div id="usersEmptyState" class="text-center py-10 text-slate-500 text-sm hidden">
+                    No users found in the system.
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<div id="productModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center z-10">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-8 relative">
+        <button id="closeProductModal" class="absolute top-4 right-4 text-slate-500 hover:text-white">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="mb-6">
+            <p class="text-xs uppercase tracking-wide text-slate-400">Catalog</p>
+            <h3 id="productModalTitle" class="text-2xl font-semibold">Add New Product</h3>
+        </div>
+        <form id="productForm" class="space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <label class="text-sm text-slate-300">
+                    Product Name
+                    <input type="text" name="name" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                </label>
+                <label class="text-sm text-slate-300">
+                    Category
+                    <select name="category" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                        <option value="">Select category</option>
+                        <option>Women</option>
+                        <option>Men</option>
+                        <option>Accessories</option>
+                        <option>Footwear</option>
+                    </select>
+                </label>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <label class="text-sm text-slate-300">
+                    Price (USD)
+                    <input type="number" step="0.01" min="0" name="price" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                </label>
+                <label class="text-sm text-slate-300">
+                    Stock
+                    <input type="number" min="0" name="stock" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                </label>
+                <label class="text-sm text-slate-300">
+                    Status
+                    <select name="status" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+                        <option value="">Select status</option>
+                        <option value="Active">Active</option>
+                        <option value="Low">Low</option>
+                        <option value="Draft">Draft</option>
+                    </select>
+                </label>
+            </div>
+            <label class="text-sm text-slate-300 block">
+                SKU
+                <input type="text" name="sku" placeholder="e.g. SH-2025" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            </label>
+            <label class="text-sm text-slate-300 block">
+                Image URL
+                <input type="url" name="imageUrl" placeholder="https://example.com/product.jpg" class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            </label>
+            <label class="text-sm text-slate-300 block">
+                Description
+                <textarea name="description" rows="3" class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500" placeholder="Optional notes for buyers"></textarea>
+            </label>
+            <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                <button type="button" id="cancelProductModal" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800">Cancel</button>
+                <button id="productFormSubmit" type="submit" class="px-6 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-semibold">Save Product</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div id="userModal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm hidden items-center justify-center z-10">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-xl p-8 relative">
+        <button id="closeUserModal" class="absolute top-4 right-4 text-slate-500 hover:text-white">
+            <i class="fas fa-times"></i>
+        </button>
+        <div class="mb-6">
+            <p class="text-xs uppercase tracking-wide text-slate-400">Account</p>
+            <h3 class="text-2xl font-semibold" id="userModalTitle">Edit User</h3>
+        </div>
+        <form id="userForm" class="space-y-4">
+            <label class="text-sm text-slate-300 block">
+                Full Name
+                <input type="text" name="fullName" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            </label>
+            <label class="text-sm text-slate-300 block">
+                Email
+                <input type="email" name="email" required class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            </label>
+            <label class="text-sm text-slate-300 block">
+                Phone Number
+                <input type="text" name="phoneNumber" class="mt-2 w-full rounded-xl bg-slate-800 text-white border border-slate-700 px-4 py-3 focus:outline-none focus:ring-2 focus:ring-fuchsia-500">
+            </label>
+            <div class="flex justify-end gap-3 pt-4 border-t border-slate-800">
+                <button type="button" id="cancelUserModal" class="px-4 py-2 rounded-xl border border-slate-700 text-slate-300 hover:bg-slate-800">Cancel</button>
+                <button type="submit" class="px-6 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-600 text-white font-semibold">Update User</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    document.getElementById('year').textContent = new Date().getFullYear();
+
+    const navLinks = document.querySelectorAll('[data-nav-target]');
+    const productModal = document.getElementById('productModal');
+    const openProductModal = document.getElementById('openProductModal');
+    const closeProductModal = document.getElementById('closeProductModal');
+    const cancelProductModal = document.getElementById('cancelProductModal');
+    const productForm = document.getElementById('productForm');
+    const productTableBody = document.getElementById('productTableBody');
+    const productTableStatus = document.getElementById('productTableStatus');
+    const productEmptyState = document.getElementById('productEmptyState');
+    const ordersList = document.getElementById('ordersList');
+    const ordersTableStatus = document.getElementById('ordersTableStatus');
+    const ordersEmptyState = document.getElementById('ordersEmptyState');
+    const usersTableStatus = document.getElementById('usersTableStatus');
+    const usersTableBody = document.getElementById('usersTableBody');
+    const usersEmptyState = document.getElementById('usersEmptyState');
+    const userModal = document.getElementById('userModal');
+    const closeUserModal = document.getElementById('closeUserModal');
+    const cancelUserModal = document.getElementById('cancelUserModal');
+    const userForm = document.getElementById('userForm');
+    const offerPreviewList = document.getElementById('offerPreviewList');
+    const offerForm = document.getElementById('offerForm');
+    const offerFormStatus = document.getElementById('offerFormStatus');
+    const offerPromoCodeDisplay = document.getElementById('offerPromoCodeDisplay');
+    const offerPromoCodeInput = document.getElementById('offerPromoCode');
+    const offerFormSubmitBtn = document.getElementById('offerFormSubmitBtn');
+    const offerCancelEditBtn = document.getElementById('offerCancelEdit');
+
+    const statsTotalRevenue = document.getElementById('statsTotalRevenue');
+    const statsOrdersToday = document.getElementById('statsOrdersToday');
+    const statsNewCustomers = document.getElementById('statsNewCustomers');
+    const statsRevenueMeta = document.getElementById('statsRevenueChange');
+    const statsOrdersMeta = document.getElementById('statsOrdersChange');
+    const statsCustomersMeta = document.getElementById('statsCustomersChange');
+    const productModalTitle = document.getElementById('productModalTitle');
+    const productFormSubmit = document.getElementById('productFormSubmit');
+
+    const statusBadgeMap = {
+        Active: 'bg-emerald-500/10 text-emerald-300',
+        Low: 'bg-amber-500/10 text-amber-300',
+        Draft: 'bg-slate-600/40 text-slate-200'
+    };
+    const fallbackImage = 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=200&q=80';
+    const PRODUCTS_API_URL = '/api/products';
+    const OFFERS_API_URL = '/api/offers';
+    const ORDERS_API_URL = '/api/orders';
+    const USERS_API_URL = '/api/users';
+    const CONTACT_MESSAGES_API_URL = '/api/contact/messages';
+    const ADMIN_STATS_API_URL = '/api/admin/stats';
+    const ORDER_BADGE_MAP = {
+        RECEIVED: 'bg-amber-500/10 text-amber-300',
+        APPROVED: 'bg-emerald-500/10 text-emerald-300',
+        REJECTED: 'bg-rose-500/10 text-rose-300',
+        PROCESSING: 'bg-sky-500/10 text-sky-300',
+        COMPLETED: 'bg-indigo-500/10 text-indigo-300'
+    };
+    const productCache = new Map();
+    const userCache = new Map();
+    let editingProductId = null;
+    let editingUserId = null;
+    let statsRefreshTimer = null;
+    const adminOfferPromoCodeFallback = 'GLOW20';
+    let adminOfferPromoCode = adminOfferPromoCodeFallback;
+    let editingOfferId = null;
+    let offerCards = [];
+    const offerPreviewFallback = [
+        {
+            id: 'offer-knit',
+            title: 'CloudKnit draped dress',
+            category: 'Women',
+            price: 1899,
+            originalPrice: 3499,
+            badgeLabel: 'Best Seller',
+            badgeColor: 'bg-amber-50 text-amber-600',
+            description: 'Sculpted knit with whisper-weight lining, ideal for cocktail evenings.',
+            imageUrl: 'https://images.unsplash.com/photo-1542291026-7eec264c27ff?auto=format&fit=crop&w=800&q=80',
+            promoCode: adminOfferPromoCodeFallback
+        },
+        {
+            id: 'offer-blazer',
+            title: 'SlatePower blazer',
+            category: 'Men',
+            price: 2599,
+            originalPrice: 4799,
+            badgeLabel: 'Work Edit',
+            badgeColor: 'bg-blue-50 text-blue-600',
+            description: 'Structured shoulders, wrinkle-safe fabric, finished with matte gunmetal buttons.',
+            imageUrl: 'https://images.unsplash.com/photo-1507679799987-c73779587ccf?auto=format&fit=crop&w=800&q=80',
+            promoCode: adminOfferPromoCodeFallback
+        },
+        {
+            id: 'offer-tote',
+            title: 'Aurora city tote',
+            category: 'Accessories',
+            price: 1499,
+            originalPrice: 2799,
+            badgeLabel: 'Accessory Love',
+            badgeColor: 'bg-rose-50 text-rose-600',
+            description: 'Magnetic closure, suede-lined interior, fits laptops up to 14 inches.',
+            imageUrl: 'https://images.unsplash.com/photo-1507679622673-989605832e3d?auto=format&fit=crop&w=800&q=80',
+            promoCode: adminOfferPromoCodeFallback
+        }
+    ];
+
+    function formatCurrencyStat(value) {
+        const numeric = Number(value ?? 0);
+        return `$${numeric.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+    }
+
+    function formatINRCurrency(value) {
+        const numeric = Number(value ?? 0);
+        return `₹${numeric.toLocaleString('en-IN')}`;
+    }
+
+    function formatTimestampLabel(timestamp) {
+        if (!timestamp) {
+            return 'just now';
+        }
+        const date = new Date(timestamp);
+        if (Number.isNaN(date.getTime())) {
+            return 'just now';
+        }
+        return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function renderOfferCards() {
+        if (!offerPreviewList) {
+            return;
+        }
+        const dataset = offerCards.length ? offerCards : offerPreviewFallback;
+        offerPreviewList.innerHTML = dataset.map(card => {
+            const imageSrc = card.imageUrl || card.image || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80';
+            const promoCode = (card.promoCode || adminOfferPromoCodeFallback).toUpperCase();
+            return `
+            <article class="rounded-2xl border border-gray-200 p-4 hover:shadow-xl transition">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="px-3 py-1 text-xs rounded-full font-semibold ${card.badgeColor}">${card.badgeLabel || 'Limited'}</span>
+                    <div class="text-right">
+                        <p class="text-xs uppercase text-gray-400">${card.category}</p>
+                        <p class="text-lg font-bold text-gray-900">${formatINRCurrency(card.price)}</p>
+                    </div>
+                </div>
+                <div class="h-40 rounded-2xl overflow-hidden mb-4 bg-gray-100">
+                    <img src="${imageSrc}" alt="${card.title}" class="w-full h-full object-cover" onerror="this.src='https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80';">
+                </div>
+                <h5 class="text-lg font-semibold">${card.title}</h5>
+                <p class="text-sm text-gray-500 mt-1 mb-4">${card.description || 'Add a short highlight to entice shoppers.'}</p>
+                <div class="flex items-center justify-between text-sm">
+                    <span class="text-gray-400 line-through">${formatINRCurrency(card.originalPrice || card.price)}</span>
+                    <span class="text-emerald-500 font-semibold">Use ${promoCode}</span>
+                </div>
+                <div class="pt-4 flex justify-end gap-2 text-xs">
+                    <button class="px-3 py-1 rounded-lg border border-slate-300 text-slate-600 hover:bg-slate-100 transition" data-offer-edit="${card.id}">
+                        Edit
+                    </button>
+                    <button class="px-3 py-1 rounded-lg border border-rose-300 text-rose-500 hover:bg-rose-50 transition" data-offer-delete="${card.id}">
+                        Delete
+                    </button>
+                </div>
+            </article>
+        `;
+        }).join('');
+    }
+
+    function showOfferFormFeedback(message, tone = 'success') {
+        if (!offerFormStatus) {
+            return;
+        }
+        offerFormStatus.textContent = message;
+        offerFormStatus.classList.remove('hidden', 'text-emerald-300', 'text-rose-300');
+        offerFormStatus.classList.add(tone === 'error' ? 'text-rose-300' : 'text-emerald-300');
+        setTimeout(() => offerFormStatus?.classList.add('hidden'), 3000);
+    }
+
+    function initOfferManager() {
+        if (!offerForm || !offerPreviewList) {
+            return;
+        }
+        adminOfferPromoCode = (offerPromoCodeInput?.value?.trim().toUpperCase()) || adminOfferPromoCodeFallback;
+        if (offerPromoCodeDisplay) {
+            offerPromoCodeDisplay.textContent = adminOfferPromoCode;
+        }
+        renderOfferCards();
+        loadOffersPreview();
+
+        offerPromoCodeInput?.addEventListener('input', () => {
+            adminOfferPromoCode = (offerPromoCodeInput.value || adminOfferPromoCodeFallback).trim().toUpperCase();
+            if (offerPromoCodeDisplay) {
+                offerPromoCodeDisplay.textContent = adminOfferPromoCode;
+            }
+        });
+
+        offerCancelEditBtn?.addEventListener('click', () => {
+            setOfferFormMode('create');
+        });
+
+        offerForm.addEventListener('submit', async (event) => {
+            event.preventDefault();
+            const isEditing = Boolean(editingOfferId);
+            const formData = new FormData(offerForm);
+            const newCard = {
+                title: formData.get('title'),
+                category: formData.get('category'),
+                price: Number(formData.get('price')),
+                originalPrice: Number(formData.get('originalPrice')),
+                promoCode: (formData.get('promoCode') || adminOfferPromoCodeFallback).trim().toUpperCase(),
+                description: formData.get('description'),
+                imageUrl: formData.get('imageUrl') || 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=600&q=80',
+                badgeLabel: formData.get('badgeLabel') || 'Featured',
+                badgeColor: formData.get('badgeColor') || 'bg-indigo-50 text-indigo-600'
+            };
+            try {
+                const targetUrl = editingOfferId ? `${OFFERS_API_URL}/${editingOfferId}` : OFFERS_API_URL;
+                const response = await fetch(targetUrl, {
+                    method: editingOfferId ? 'PUT' : 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(newCard)
+                });
+                if (!response.ok) {
+                    const message = await response.text();
+                    throw new Error(message || 'Unable to save offer.');
+                }
+                await loadOffersPreview();
+                setOfferFormMode('create');
+                showOfferFormFeedback(isEditing ? 'Offer updated' : 'Offer saved');
+            } catch (error) {
+                console.error(error);
+                showOfferFormFeedback(error.message || 'Unable to save offer.', 'error');
+            }
+        });
+
+        offerPreviewList.addEventListener('click', async (event) => {
+            const editBtn = event.target.closest('[data-offer-edit]');
+            const deleteBtn = event.target.closest('[data-offer-delete]');
+            if (editBtn) {
+                const offerId = Number(editBtn.dataset.offerEdit);
+                const offer = offerCards.find(entry => entry.id === offerId);
+                if (offer) {
+                    setOfferFormMode('edit', offer);
+                    offerForm.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+                return;
+            }
+            if (deleteBtn) {
+                const offerId = Number(deleteBtn.dataset.offerDelete);
+                const confirmed = confirm('Delete this offer? This cannot be undone.');
+                if (!confirmed) {
+                    return;
+                }
+                try {
+                    const response = await fetch(`${OFFERS_API_URL}/${offerId}`, { method: 'DELETE' });
+                    if (!response.ok) {
+                        const message = await response.text();
+                        throw new Error(message || 'Unable to delete offer.');
+                    }
+                    await loadOffersPreview();
+                    if (editingOfferId === offerId) {
+                        setOfferFormMode('create');
+                    }
+                    showOfferFormFeedback('Offer deleted');
+                } catch (error) {
+                    console.error(error);
+                    showOfferFormFeedback(error.message || 'Unable to delete offer.', 'error');
+                }
+            }
+        });
+    }
+
+    async function loadOffersPreview() {
+        if (!offerPreviewList) {
+            return;
+        }
+        try {
+            const response = await fetch(OFFERS_API_URL);
+            if (!response.ok) {
+                throw new Error('Unable to load offers.');
+            }
+            const data = await response.json();
+            offerCards = Array.isArray(data) ? data : [];
+            if (offerCards.length) {
+                const promo = (offerCards[0].promoCode || adminOfferPromoCodeFallback).toUpperCase();
+                adminOfferPromoCode = promo;
+                if (offerPromoCodeDisplay) {
+                    offerPromoCodeDisplay.textContent = promo;
+                }
+                if (offerPromoCodeInput) {
+                    offerPromoCodeInput.value = promo;
+                }
+            }
+        } catch (error) {
+            console.error(error);
+            offerCards = [];
+        } finally {
+            renderOfferCards();
+        }
+    }
+
+    function setOfferFormMode(mode, offer) {
+        if (!offerForm) {
+            return;
+        }
+        if (mode === 'edit' && offer) {
+            editingOfferId = offer.id;
+            offerForm.title.value = offer.title || '';
+            offerForm.category.value = offer.category || '';
+            offerForm.price.value = offer.price ?? '';
+            offerForm.originalPrice.value = offer.originalPrice ?? '';
+            offerForm.promoCode.value = (offer.promoCode || adminOfferPromoCodeFallback).toUpperCase();
+            offerForm.description.value = offer.description || '';
+            offerForm.imageUrl.value = offer.imageUrl || '';
+            offerForm.badgeLabel.value = offer.badgeLabel || '';
+            offerForm.badgeColor.value = offer.badgeColor || 'bg-indigo-50 text-indigo-600';
+            offerFormSubmitBtn.textContent = 'Update offer';
+            offerCancelEditBtn?.classList.remove('hidden');
+            adminOfferPromoCode = offerForm.promoCode.value;
+            if (offerPromoCodeDisplay) {
+                offerPromoCodeDisplay.textContent = adminOfferPromoCode;
+            }
+            return;
+        }
+        editingOfferId = null;
+        offerForm.reset();
+        offerFormSubmitBtn.textContent = 'Add to preview';
+        offerCancelEditBtn?.classList.add('hidden');
+        offerForm.promoCode.value = adminOfferPromoCodeFallback;
+        adminOfferPromoCode = adminOfferPromoCodeFallback;
+        if (offerPromoCodeDisplay) {
+            offerPromoCodeDisplay.textContent = adminOfferPromoCode;
+        }
+    }
+
+    async function loadDashboardStats() {
+        if (!statsTotalRevenue || !statsOrdersToday || !statsNewCustomers) {
+            return;
+        }
+        try {
+            const response = await fetch(ADMIN_STATS_API_URL);
+            if (!response.ok) {
+                throw new Error('Unable to load stats.');
+            }
+            const data = await response.json();
+            statsTotalRevenue.textContent = formatCurrencyStat(data.totalRevenue);
+            statsOrdersToday.textContent = data.ordersToday ?? 0;
+            statsNewCustomers.textContent = data.newCustomers ?? 0;
+            const updatedLabel = `updated ${formatTimestampLabel(data.lastUpdated)}`;
+            if (statsRevenueMeta) {
+                statsRevenueMeta.textContent = updatedLabel;
+            }
+            if (statsOrdersMeta) {
+                statsOrdersMeta.textContent = updatedLabel;
+            }
+            if (statsCustomersMeta) {
+                statsCustomersMeta.textContent = 'last 7 days';
+            }
+        } catch (error) {
+            if (statsRevenueMeta) {
+                statsRevenueMeta.textContent = 'stats offline';
+            }
+            if (statsOrdersMeta) {
+                statsOrdersMeta.textContent = '';
+            }
+            console.error(error);
+        } finally {
+            if (statsRefreshTimer) {
+                clearTimeout(statsRefreshTimer);
+            }
+            statsRefreshTimer = setTimeout(loadDashboardStats, 60000);
+        }
+    }
+
+    function setActiveNav(targetId) {
+        navLinks.forEach(link => {
+            const isActive = link.dataset.navTarget === targetId;
+            link.classList.toggle('bg-fuchsia-500/10', isActive);
+            link.classList.toggle('text-fuchsia-200', isActive);
+            link.classList.toggle('text-slate-300', !isActive);
+        });
+    }
+
+    navLinks.forEach(link => {
+        link.addEventListener('click', (event) => {
+            const targetId = link.dataset.navTarget;
+            const targetSection = document.getElementById(targetId);
+            if (!targetSection) {
+                return;
+            }
+            event.preventDefault();
+            targetSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            setActiveNav(targetId);
+        });
+    });
+
+    const observedSections = Array.from(navLinks)
+        .map(link => document.getElementById(link.dataset.navTarget))
+        .filter(Boolean);
+
+    const defaultSectionId = observedSections[0]?.id || 'overview';
+    setActiveNav(defaultSectionId);
+
+    if (observedSections.length && 'IntersectionObserver' in window) {
+        const observer = new IntersectionObserver(entries => {
+            const visible = entries
+                .filter(entry => entry.isIntersecting)
+                .sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
+            if (visible) {
+                setActiveNav(visible.target.id);
+            }
+        }, { threshold: 0.4, rootMargin: '-20% 0px -60% 0px' });
+        observedSections.forEach(section => observer.observe(section));
+    } else if (!observedSections.length) {
+        setActiveNav('overview');
+    }
+
+    function toggleProductModal(show) {
+        if (show) {
+            productModal.classList.remove('hidden');
+            productModal.classList.add('flex');
+        } else {
+            productModal.classList.add('hidden');
+            productModal.classList.remove('flex');
+        }
+    }
+
+    function updateTableStatus() {
+        const count = productTableBody.querySelectorAll('tr').length;
+        productTableStatus.textContent = `Tracking ${count} product${count === 1 ? '' : 's'}`;
+        if (productEmptyState) {
+            productEmptyState.classList.toggle('hidden', count > 0);
+        }
+    }
+
+    function createProductRow(product) {
+        productCache.set(product.id, product);
+        const row = document.createElement('tr');
+        row.dataset.productId = product.id;
+        const imageSrc = product.imageUrl || fallbackImage;
+        const badgeClasses = statusBadgeMap[product.status] || 'bg-slate-600/40 text-slate-200';
+        row.innerHTML = `
+            <td class="py-3 pr-4">
+                <div class="flex items-center gap-4">
+                    <div class="w-12 h-12 rounded-xl overflow-hidden bg-slate-800 flex items-center justify-center">
+                        <img src="${imageSrc}" alt="${product.name}" class="w-full h-full object-cover" onerror="this.src='${fallbackImage}';">
+                    </div>
+                    <div>
+                        <p class="font-semibold">${product.name}</p>
+                        <p class="text-xs text-slate-400">SKU: ${product.sku}</p>
+                    </div>
+                </div>
+            </td>
+            <td class="py-3 pr-4 text-slate-300">${product.category}</td>
+            <td class="py-3 pr-4">$${Number(product.price).toFixed(2)}</td>
+            <td class="py-3 pr-4">${product.stock}</td>
+            <td class="py-3 pr-4">
+                <span class="px-3 py-1 rounded-full text-xs ${badgeClasses}">${product.status}</span>
+            </td>
+            <td class="py-3 pr-4">
+                <div class="flex justify-end gap-2">
+                    <button class="px-3 py-1 text-xs font-semibold rounded-lg border border-slate-700 hover:bg-slate-800 transition"
+                        data-product-action="edit" data-product-id="${product.id}">
+                        Edit
+                    </button>
+                    <button class="px-3 py-1 text-xs font-semibold rounded-lg border border-rose-600/60 text-rose-300 hover:bg-rose-600/10 transition"
+                        data-product-action="delete" data-product-id="${product.id}">
+                        Delete
+                    </button>
+                </div>
+            </td>
+        `;
+        return row;
+    }
+
+    function setProductFormMode(mode, product) {
+        if (mode === 'edit' && product) {
+            editingProductId = product.id;
+            productForm.name.value = product.name || '';
+            productForm.category.value = product.category || '';
+            productForm.price.value = product.price ?? '';
+            productForm.stock.value = product.stock ?? 0;
+            productForm.status.value = product.status || '';
+            productForm.sku.value = product.sku || '';
+            productForm.imageUrl.value = product.imageUrl || '';
+            productForm.description.value = product.description || '';
+            productModalTitle.textContent = 'Edit Product';
+            productFormSubmit.textContent = 'Update Product';
+        } else {
+            editingProductId = null;
+            productForm.reset();
+            productModalTitle.textContent = 'Add New Product';
+            productFormSubmit.textContent = 'Save Product';
+        }
+    }
+
+    function toggleUserModal(show) {
+        if (!userModal) {
+            return;
+        }
+        if (show) {
+            userModal.classList.remove('hidden');
+            userModal.classList.add('flex');
+        } else {
+            userModal.classList.add('hidden');
+            userModal.classList.remove('flex');
+        }
+    }
+
+    function setUserForm(user) {
+        if (!userForm) {
+            return;
+        }
+        if (user) {
+            editingUserId = user.id;
+            userForm.fullName.value = user.fullName || '';
+            userForm.email.value = user.email || '';
+            userForm.phoneNumber.value = user.phoneNumber || '';
+        } else {
+            editingUserId = null;
+            userForm.reset();
+        }
+    }
+
+    async function loadProducts() {
+        try {
+            const response = await fetch(PRODUCTS_API_URL);
+            if (!response.ok) {
+                throw new Error('Unable to load products.');
+            }
+            const products = await response.json();
+            productTableBody.innerHTML = '';
+            productCache.clear();
+            products.forEach(product => {
+                productTableBody.appendChild(createProductRow(product));
+            });
+            updateTableStatus();
+        } catch (error) {
+            productTableStatus.textContent = error.message;
+            productEmptyState?.classList.remove('hidden');
+        }
+    }
+
+    openProductModal?.addEventListener('click', () => {
+        setProductFormMode('create');
+        toggleProductModal(true);
+    });
+    closeProductModal?.addEventListener('click', () => {
+        setProductFormMode('create');
+        toggleProductModal(false);
+    });
+    cancelProductModal?.addEventListener('click', () => {
+        setProductFormMode('create');
+        toggleProductModal(false);
+    });
+    productModal?.addEventListener('click', (event) => {
+        if (event.target === productModal) {
+            setProductFormMode('create');
+            toggleProductModal(false);
+        }
+    });
+
+    closeUserModal?.addEventListener('click', () => {
+        setUserForm();
+        toggleUserModal(false);
+    });
+    cancelUserModal?.addEventListener('click', () => {
+        setUserForm();
+        toggleUserModal(false);
+    });
+    userModal?.addEventListener('click', (event) => {
+        if (event.target === userModal) {
+            setUserForm();
+            toggleUserModal(false);
+        }
+    });
+
+    function createOrderCard(order) {
+        const card = document.createElement('div');
+        const badgeClasses = ORDER_BADGE_MAP[order.status] || 'bg-slate-600/40 text-slate-200';
+        const placedAt = new Date(order.createdAt).toLocaleString();
+        const deliveryAddress = order.deliveryAddress || '—';
+        const deliveryPhone = order.deliveryPhone || '—';
+        const hasReceipt = Boolean(order.hasReceipt);
+        const itemsMarkup = order.items.map(item => `
+            <li class="flex justify-between text-xs text-slate-300">
+                <span>${item.quantity} × ${item.productName}</span>
+                <span class="text-slate-400">$${Number(item.unitPrice).toFixed(2)}</span>
+            </li>
+        `).join('');
+        const actionMarkup = order.status === 'RECEIVED'
+            ? `
+                <div class="flex gap-2 pt-3">
+                    <button class="px-3 py-2 text-xs font-semibold text-emerald-300 border border-emerald-500/40 rounded-xl hover:bg-emerald-500/10 transition"
+                        data-order-action="APPROVED" data-order-id="${order.id}">
+                        Approve
+                    </button>
+                    <button class="px-3 py-2 text-xs font-semibold text-rose-300 border border-rose-500/40 rounded-xl hover:bg-rose-500/10 transition"
+                        data-order-action="REJECTED" data-order-id="${order.id}">
+                        Reject
+                    </button>
+                </div>
+            `
+            : '';
+        const canDelete = ['APPROVED', 'REJECTED'].includes(order.status);
+        const deleteMarkup = canDelete
+            ? `
+                <div class="pt-3 text-right">
+                    <button class="px-3 py-2 text-xs font-semibold text-rose-300 border border-rose-500/40 rounded-xl hover:bg-rose-500/10 transition"
+                        data-order-delete="${order.id}" data-order-status="${order.status}">
+                        Delete Order
+                    </button>
+                </div>
+            `
+            : '';
+        card.className = 'rounded-2xl border border-slate-800 bg-slate-950/40 p-5 space-y-3';
+        card.innerHTML = `
+            <div class="flex justify-between items-start">
+                <div>
+                    <p class="text-xs uppercase text-slate-500">Order</p>
+                    <p class="font-semibold text-slate-100">${order.orderNumber}</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs ${badgeClasses}">${order.status}</span>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-sm text-slate-200">
+                <div>
+                    <p class="text-xs uppercase text-slate-500">Customer</p>
+                    <p class="font-semibold">${order.customerName}</p>
+                    <p class="text-xs text-slate-400">${order.customerEmail}</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase text-slate-500">Placed</p>
+                    <p>${placedAt}</p>
+                </div>
+                <div>
+                    <p class="text-xs uppercase text-slate-500">Total</p>
+                    <p class="text-lg font-semibold text-emerald-300">$${Number(order.total).toFixed(2)}</p>
+                </div>
+            </div>
+            <div>
+                <p class="text-xs uppercase text-slate-500 mb-2">Delivery</p>
+                <p class="text-xs text-slate-300 mb-1">${deliveryAddress}</p>
+                <div class="flex items-center justify-between mb-3 text-xs">
+                    <p class="text-slate-400">Phone: ${deliveryPhone}</p>
+                    ${hasReceipt
+                        ? `<a href="${ORDERS_API_URL}/${order.id}/receipt" target="_blank" class="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-[10px] font-semibold uppercase tracking-wide hover:bg-emerald-500/20">
+                                <i class="fa-solid fa-receipt"></i>
+                                <span>View receipt</span>
+                           </a>`
+                        : '<span class="px-2 py-1 rounded-full bg-slate-700/40 text-slate-300 border border-slate-600/60 text-[10px] font-semibold uppercase tracking-wide">No receipt</span>'}
+                </div>
+                <p class="text-xs uppercase text-slate-500 mb-2">Items</p>
+                <ul class="space-y-1">${itemsMarkup}</ul>
+                ${actionMarkup}
+                ${deleteMarkup}
+            </div>
+        `;
+        return card;
+    }
+
+    function updateOrdersStatus() {
+        const count = ordersList.querySelectorAll('div').length;
+        ordersTableStatus.textContent = `${count} order${count === 1 ? '' : 's'} total`;
+        ordersEmptyState?.classList.toggle('hidden', count > 0);
+    }
+
+    async function loadOrders() {
+        try {
+            const response = await fetch(ORDERS_API_URL);
+            if (!response.ok) {
+                throw new Error('Unable to load orders.');
+            }
+            const orders = await response.json();
+            ordersList.innerHTML = '';
+            orders.forEach(order => ordersList.appendChild(createOrderCard(order)));
+            updateOrdersStatus();
+        } catch (error) {
+            ordersTableStatus.textContent = error.message;
+            ordersEmptyState?.classList.remove('hidden');
+        }
+    }
+
+    async function updateOrderStatus(orderId, status) {
+        const response = await fetch(`${ORDERS_API_URL}/${orderId}/status`, {
+            method: 'PATCH',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ status })
+        });
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || 'Unable to update order.');
+        }
+        await loadOrders();
+    }
+
+    ordersList?.addEventListener('click', async (event) => {
+        const actionBtn = event.target.closest('[data-order-action]');
+        const deleteBtn = event.target.closest('[data-order-delete]');
+        if (actionBtn) {
+            try {
+                await updateOrderStatus(actionBtn.dataset.orderId, actionBtn.dataset.orderAction);
+            } catch (error) {
+                alert(error.message);
+            }
+            return;
+        }
+        if (deleteBtn) {
+            const statusLabel = (deleteBtn.dataset.orderStatus || 'this').toLowerCase();
+            const confirmed = confirm(`Delete this ${statusLabel} order? This cannot be undone.`);
+            if (!confirmed) {
+                return;
+            }
+            try {
+                await deleteOrder(deleteBtn.dataset.orderDelete);
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+    });
+
+    async function deleteOrder(orderId) {
+        const response = await fetch(`${ORDERS_API_URL}/${orderId}`, {
+            method: 'DELETE'
+        });
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || 'Unable to delete order.');
+        }
+        await loadOrders();
+    }
+
+    async function loadUsers() {
+        if (!usersTableStatus) {
+            return;
+        }
+        usersTableStatus.textContent = 'Loading users...';
+        usersEmptyState?.classList.add('hidden');
+        usersTableBody.innerHTML = '';
+        try {
+            const response = await fetch(USERS_API_URL);
+            if (!response.ok) {
+                throw new Error('Unable to load users.');
+            }
+            const users = await response.json();
+            if (!users.length) {
+                userCache.clear();
+                usersTableStatus.textContent = 'No users found';
+                usersEmptyState?.classList.remove('hidden');
+                return;
+            }
+            userCache.clear();
+            usersTableBody.innerHTML = users.map(user => {
+                userCache.set(user.id, user);
+                return `
+                    <tr data-user-id="${user.id}">
+                        <td class="py-3 pr-4 text-slate-400">#${user.id}</td>
+                        <td class="py-3 pr-4">${user.fullName || '—'}</td>
+                        <td class="py-3 pr-4 text-slate-300">${user.email || '—'}</td>
+                        <td class="py-3 pr-4">${user.phoneNumber || '—'}</td>
+                        <td class="py-3 pr-4">
+                            <div class="flex justify-end gap-2">
+                                <button class="px-3 py-1 text-xs font-semibold rounded-lg border border-slate-700 hover:bg-slate-800 transition"
+                                    data-user-action="edit" data-user-id="${user.id}">
+                                    Edit
+                                </button>
+                                <button class="px-3 py-1 text-xs font-semibold rounded-lg border border-rose-600/60 text-rose-300 hover:bg-rose-600/10 transition"
+                                    data-user-action="delete" data-user-id="${user.id}">
+                                    Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+            usersTableStatus.textContent = `${users.length} user${users.length === 1 ? '' : 's'} found`;
+        } catch (error) {
+            usersTableStatus.textContent = error.message;
+            usersEmptyState?.classList.remove('hidden');
+        }
+    }
+
+    userForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (!editingUserId) {
+            alert('Select a user to edit first.');
+            return;
+        }
+        const formData = new FormData(userForm);
+        const payload = {
+            fullName: formData.get('fullName'),
+            email: formData.get('email'),
+            phoneNumber: formData.get('phoneNumber')
+        };
+        try {
+            const response = await fetch(`${USERS_API_URL}/${editingUserId}`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || 'Unable to update user.');
+            }
+            await loadUsers();
+            setUserForm();
+            toggleUserModal(false);
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+    async function deleteUser(userId) {
+        const response = await fetch(`${USERS_API_URL}/${userId}`, {
+            method: 'DELETE'
+        });
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || 'Unable to delete user.');
+        }
+        await loadUsers();
+    }
+
+    async function loadContactMessages() {
+        const inboxStatus = document.getElementById('contactMessagesStatus');
+        const inboxList = document.getElementById('contactMessagesList');
+        const inboxEmpty = document.getElementById('contactMessagesEmptyState');
+        const feedbackStatus = document.getElementById('feedbackMessagesStatus');
+        const feedbackList = document.getElementById('feedbackMessagesList');
+        const feedbackEmpty = document.getElementById('feedbackMessagesEmptyState');
+        if (!inboxStatus || !inboxList) {
+            return;
+        }
+        inboxStatus.textContent = 'Loading messages...';
+        feedbackStatus && (feedbackStatus.textContent = 'Loading feedback...');
+        inboxEmpty?.classList.add('hidden');
+        feedbackEmpty?.classList.add('hidden');
+        inboxList.innerHTML = '';
+        feedbackList && (feedbackList.innerHTML = '');
+        try {
+            const messages = await fetchContactMessages();
+            renderInboxMessages(messages, inboxStatus, inboxList, inboxEmpty);
+            renderFeedbackMessages(messages, feedbackStatus, feedbackList, feedbackEmpty);
+        } catch (error) {
+            inboxStatus.textContent = error.message;
+            inboxEmpty?.classList.remove('hidden');
+            if (feedbackStatus) {
+                feedbackStatus.textContent = error.message;
+                feedbackEmpty?.classList.remove('hidden');
+            }
+        }
+    }
+
+    async function fetchContactMessages() {
+        const response = await fetch(CONTACT_MESSAGES_API_URL);
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || 'Unable to load messages.');
+        }
+        return response.json();
+    }
+
+    function renderInboxMessages(messages, statusEl, listEl, emptyStateEl) {
+        const generalInquiries = messages.filter(message => !(message.message || '').startsWith('[Customer Feedback]'));
+        if (!generalInquiries.length) {
+            statusEl.textContent = 'No new messages';
+            emptyStateEl?.classList.remove('hidden');
+            return;
+        }
+        statusEl.textContent = `${generalInquiries.length} message${generalInquiries.length === 1 ? '' : 's'}`;
+        listEl.innerHTML = generalInquiries.slice(0, 6).map(message => {
+            const createdAt = new Date(message.createdAt);
+            const timestamp = createdAt.toLocaleString();
+            const safeMessage = escapeHtml(message.message || '').replace(/\n/g, '<br>');
+            return `
+                <article class="border border-slate-800 rounded-2xl p-4 bg-slate-950/40">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <p class="font-semibold text-white">${escapeHtml(message.fullName)}</p>
+                            <p class="text-xs text-slate-400">${escapeHtml(message.email)}${message.phoneNumber ? ` • ${escapeHtml(message.phoneNumber)}` : ''}</p>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full bg-slate-800 text-slate-300">#${escapeHtml(message.ticketNumber)}</span>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-3 whitespace-pre-line">${safeMessage}</p>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span>${timestamp}</span>
+                            <div class="flex items-center gap-3">
+                                <a href="mailto:${escapeHtml(message.email)}" class="text-blue-400 hover:text-blue-200">Reply</a>
+                                <button class="text-rose-400 hover:text-rose-200" data-contact-delete="${message.id}">
+                                    Delete
+                                </button>
+                            </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function renderFeedbackMessages(messages, statusEl, listEl, emptyStateEl) {
+        if (!statusEl || !listEl) {
+            return;
+        }
+        const feedbackOnly = messages.filter(message => (message.message || '').startsWith('[Customer Feedback]'));
+        if (!feedbackOnly.length) {
+            statusEl.textContent = 'No feedback yet';
+            emptyStateEl?.classList.remove('hidden');
+            listEl.innerHTML = '';
+            return;
+        }
+        statusEl.textContent = `${feedbackOnly.length} feedback`;
+        listEl.innerHTML = feedbackOnly.slice(0, 6).map(message => {
+            const createdAt = new Date(message.createdAt);
+            const timestamp = createdAt.toLocaleString();
+            const body = (message.message || '').replace('[Customer Feedback]', '').trim();
+            const safeMessage = escapeHtml(body || message.message || '').replace(/\n/g, '<br>');
+            return `
+                <article class="border border-blue-500/20 rounded-2xl p-4 bg-slate-950/40">
+                    <div class="flex items-center justify-between mb-2">
+                        <div>
+                            <p class="font-semibold text-white">${escapeHtml(message.fullName)}</p>
+                            <p class="text-xs text-slate-400">${escapeHtml(message.email)}${message.phoneNumber ? ` • ${escapeHtml(message.phoneNumber)}` : ''}</p>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full bg-blue-500/20 text-blue-200">Feedback</span>
+                    </div>
+                    <p class="text-sm text-slate-300 mb-3 whitespace-pre-line">${safeMessage}</p>
+                        <div class="flex items-center justify-between text-xs text-slate-500">
+                        <span>${timestamp}</span>
+                            <div class="flex items-center gap-3">
+                                <a href="mailto:${escapeHtml(message.email)}" class="text-blue-400 hover:text-blue-200">Reply</a>
+                                <button class="text-rose-400 hover:text-rose-200" data-contact-delete="${message.id}">
+                                    Delete
+                                </button>
+                            </div>
+                    </div>
+                </article>
+            `;
+        }).join('');
+    }
+
+    function escapeHtml(value) {
+        return String(value || '').replace(/[&<>"']/g, char => ({
+            '&': '&amp;',
+            '<': '&lt;',
+            '>': '&gt;',
+            '"': '&quot;',
+            "'": '&#39;'
+        }[char] || char));
+    }
+
+    document.addEventListener('click', async event => {
+        const deleteBtn = event.target.closest('[data-contact-delete]');
+        if (!deleteBtn) {
+            return;
+        }
+        const messageId = deleteBtn.dataset.contactDelete;
+        const confirmed = confirm('Delete this message? This action cannot be undone.');
+        if (!confirmed) {
+            return;
+        }
+        try {
+            await fetch(`${CONTACT_MESSAGES_API_URL}/${messageId}`, {
+                method: 'DELETE'
+            });
+            await loadContactMessages();
+        } catch (error) {
+            alert(error.message || 'Unable to delete message.');
+        }
+    });
+
+    productForm?.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        const formData = new FormData(productForm);
+        const payload = {
+            name: formData.get('name'),
+            category: formData.get('category'),
+            price: Number(formData.get('price')),
+            stock: Number(formData.get('stock')),
+            status: formData.get('status'),
+            sku: formData.get('sku') || `SH-${Math.floor(Math.random() * 9000 + 1000)}`,
+            description: formData.get('description'),
+            imageUrl: formData.get('imageUrl')
+        };
+
+        try {
+            const targetUrl = editingProductId ? `${PRODUCTS_API_URL}/${editingProductId}` : PRODUCTS_API_URL;
+            const response = await fetch(targetUrl, {
+                method: editingProductId ? 'PUT' : 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload)
+            });
+            if (!response.ok) {
+                const message = await response.text();
+                throw new Error(message || 'Unable to save product.');
+            }
+            await loadProducts();
+            setProductFormMode('create');
+            toggleProductModal(false);
+        } catch (error) {
+            alert(error.message);
+        }
+    });
+
+    async function deleteProduct(productId) {
+        const response = await fetch(`${PRODUCTS_API_URL}/${productId}`, {
+            method: 'DELETE'
+        });
+        if (!response.ok) {
+            const message = await response.text();
+            throw new Error(message || 'Unable to delete product.');
+        }
+        await loadProducts();
+    }
+
+    productTableBody?.addEventListener('click', async (event) => {
+        const actionBtn = event.target.closest('[data-product-action]');
+        if (!actionBtn) {
+            return;
+        }
+        const productId = Number(actionBtn.dataset.productId);
+        const action = actionBtn.dataset.productAction;
+        if (action === 'edit') {
+            const product = productCache.get(productId);
+            if (!product) {
+                alert('Unable to load this product for editing.');
+                return;
+            }
+            setProductFormMode('edit', product);
+            toggleProductModal(true);
+        } else if (action === 'delete') {
+            const confirmed = confirm('Delete this product? This action cannot be undone.');
+            if (!confirmed) {
+                return;
+            }
+            try {
+                await deleteProduct(productId);
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+    });
+
+    usersTableBody?.addEventListener('click', async (event) => {
+        const actionBtn = event.target.closest('[data-user-action]');
+        if (!actionBtn) {
+            return;
+        }
+        const userId = Number(actionBtn.dataset.userId);
+        const action = actionBtn.dataset.userAction;
+        if (action === 'edit') {
+            const user = userCache.get(userId);
+            if (!user) {
+                alert('Unable to load this user for editing.');
+                return;
+            }
+            setUserForm(user);
+            toggleUserModal(true);
+        } else if (action === 'delete') {
+            const confirmed = confirm('Delete this user? This action cannot be undone.');
+            if (!confirmed) {
+                return;
+            }
+            try {
+                await deleteUser(userId);
+            } catch (error) {
+                alert(error.message);
+            }
+        }
+    });
+
+    loadDashboardStats();
+    loadProducts();
+    loadOrders();
+    loadUsers();
+    loadContactMessages();
+    initOfferManager();
+</script>
+</body>
+</html>
+

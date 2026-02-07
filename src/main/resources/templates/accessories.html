@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Accessories | StyleHub Capsule Lab</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --sh-night: #04010f;
+            --sh-berry: #f472b6;
+            --sh-iris: #6366f1;
+            --sh-gold: #fbbf24;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 10% 0%, rgba(99,102,241,0.2), transparent 55%),
+                        radial-gradient(circle at 90% 0%, rgba(244,114,182,0.18), transparent 50%),
+                        var(--sh-night);
+            color: #e2e8f0;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        header nav a { color: #cbd5f5; transition: color .2s ease; }
+        header nav a:hover { color: white; }
+        .page-shell { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem; }
+        .hero-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; align-items: center; }
+        .hero-media {
+            border-radius: 38px;
+            overflow: hidden;
+            position: relative;
+            min-height: 420px;
+            box-shadow: 0 30px 100px rgba(0,0,0,.6);
+        }
+        .hero-media img { width: 100%; height: 100%; object-fit: cover; }
+        .hero-media::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(4,1,15,0), rgba(4,1,15,0.8)); }
+        .accent-pill { border-radius: 999px; border: 1px solid rgba(255,255,255,.15); padding: .35rem 1rem; font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; display: inline-flex; gap:.4rem; align-items:center; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px,1fr)); gap: 1rem; margin-top: 1.5rem; }
+        .stats-card { border: 1px solid rgba(255,255,255,.1); border-radius: 20px; padding: 1.1rem; background: rgba(15,23,42,.6); }
+        .cta-primary { background: linear-gradient(135deg,#fcd34d,#f472b6); color:#0f172a; font-weight:600; padding:.85rem 1.5rem; border-radius:999px; }
+        .cta-secondary { border:1px solid rgba(255,255,255,.25); border-radius:999px; padding:.85rem 1.5rem; }
+        .capsule-section { margin-top:4rem; padding:3rem; border-radius:36px; background:rgba(12,16,38,.85); border:1px solid rgba(255,255,255,.08); }
+        .panel-stack { display:grid; grid-template-columns: repeat(auto-fit,minmax(220px,1fr)); gap:1.25rem; }
+        .panel { border:1px solid rgba(255,255,255,.08); border-radius:24px; padding:1.5rem; background:rgba(8,11,28,.9); }
+        .product-shell { margin-top:4rem; border-radius:36px; background:rgba(6,10,26,.9); border:1px solid rgba(255,255,255,.08); padding:2.5rem; }
+        .product-card { transition: transform .35s ease, box-shadow .35s ease; background:rgba(15,23,42,.85); border:1px solid rgba(255,255,255,.06); }
+        .product-card:hover { transform: translateY(-8px); box-shadow:0 25px 60px rgba(0,0,0,.45); }
+        .line-clamp-2 { display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; line-clamp:2; overflow:hidden; }
+        .badge { padding:.3rem .9rem; border-radius:999px; font-size:.75rem; text-transform:uppercase; letter-spacing:.12em; }
+        .badge-gold { background:rgba(251,191,36,.18); color:#fcd34d; }
+        footer { margin-top:4rem; padding:3rem 0 2rem; border-top:1px solid rgba(255,255,255,.08); background:rgba(3,7,18,.8); }
+        .cart-sidebar { transform:translateX(100%); transition:transform .3s ease; background:rgba(4,6,20,.96); }
+        .cart-sidebar.open { transform:translateX(0); }
+        .quick-view-modal { opacity:0; visibility:hidden; transition:opacity .3s ease; }
+        .quick-view-modal.open { opacity:1; visibility:visible; }
+        .filter-sidebar { transform:translateX(-100%); transition:transform .3s ease; }
+        .filter-sidebar.open { transform:translateX(0); }
+        .profile-panel {
+            position:fixed;
+            top:4.5rem;
+            right:1.5rem;
+            width:420px;
+            max-width:calc(100vw - 2rem);
+            background:rgba(4,6,20,.95);
+            border-radius:1.5rem;
+            box-shadow:0 25px 50px -12px rgba(15,23,42,.6);
+            padding:1.25rem 1.5rem;
+            z-index:60;
+            border:1px solid rgba(255,255,255,.08);
+            max-height:520px;
+            overflow-y:auto;
+        }
+        .profile-panel.hidden { display:none; }
+    </style>
+</head>
+<body th:attr="data-authenticated=${currentUser != null}">
+<header class="sticky top-0 z-40 backdrop-blur-xl bg-[rgba(8,1,22,0.8)] border-b border-white/10">
+    <div class="page-shell py-4 flex items-center justify-between">
+        <div class="flex items-center gap-10">
+            <a href="/" th:href="@{/}" class="text-2xl font-semibold">
+                Style<span class="text-transparent bg-clip-text bg-gradient-to-r from-pink-200 via-violet-200 to-amber-200">Hub</span>
+            </a>
+            <nav class="hidden md:flex items-center gap-6 text-sm">
+                <a href="/" th:href="@{/}">Home</a>
+                <a href="/women" th:href="@{/women}">Women</a>
+                <a href="/men" th:href="@{/men}">Men</a>
+                <a href="/accessories" th:href="@{/accessories}">Accessories</a>
+                <a href="/offers" th:href="@{/offers}">Offers</a>
+            </nav>
+        </div>
+        <div class="flex items-center gap-4">
+            <button class="text-white/80"><i class="far fa-heart text-lg"></i></button>
+            <button id="cartBtn" class="relative text-white/80">
+                <i class="fas fa-shopping-bag text-lg"></i>
+                <span id="cartCount" class="absolute -top-2 -right-2 bg-pink-400 text-slate-900 rounded-full w-5 h-5 text-xs flex items-center justify-center">0</span>
+            </button>
+            <button id="profileBtn" class="text-white/80 text-lg">
+                <i class="far fa-user"></i>
+            </button>
+        </div>
+    </div>
+</header>
+
+<main class="page-shell py-12 space-y-16">
+    <section class="hero-grid">
+        <div>
+            <span class="accent-pill"><span class="w-2 h-2 bg-amber-300 rounded-full animate-pulse"></span>Accessory lab</span>
+            <h1 class="text-4xl md:text-5xl font-semibold mt-5 leading-tight">Finish every look with sculptural bags, jewelry, and timepieces.</h1>
+            <p class="text-slate-300 mt-4">Statement hardware, vegan leather totes, conversation-starting cuffs, and modular micro bags designed in small runs.</p>
+            <div class="flex flex-wrap gap-3 mt-8">
+                <a href="#catalog" class="cta-primary flex items-center gap-2">Browse edit <i class="fas fa-arrow-down text-sm"></i></a>
+                <button id="filterBtn" class="cta-secondary flex items-center gap-2"><i class="fas fa-filter"></i> Filters</button>
+            </div>
+            <div class="stats-grid">
+                <div class="stats-card">
+                    <h3 class="text-2xl font-semibold text-amber-200">36</h3>
+                    <p class="text-slate-400 text-sm">Artisan partners</p>
+                </div>
+                <div class="stats-card">
+                    <h3 class="text-2xl font-semibold text-pink-200">18</h3>
+                    <p class="text-slate-400 text-sm">Limited drops / month</p>
+                </div>
+                <div class="stats-card">
+                    <h3 class="text-2xl font-semibold text-sky-200">4.9/5</h3>
+                    <p class="text-slate-400 text-sm">Collector rating</p>
+                </div>
+            </div>
+        </div>
+        <div class="hero-media">
+            <img src="https://i.pinimg.com/1200x/ec/23/91/ec23912b7785ae6dff2d99a71f6dd6b1.jpg" alt="Accessories collage">
+            <div class="absolute bottom-6 left-6 right-6 text-sm flex items-center justify-between">
+                <p>Glasshouse Capsule · SS25</p>
+                <span class="badge badge-gold">New</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="capsule-section space-y-8">
+        <div class="flex flex-col lg:flex-row gap-8">
+            <div class="flex-1 space-y-4">
+                <p class="text-sm tracking-[0.4em] text-yellow-200">Curation notes</p>
+                <h2 class="text-3xl font-semibold">Sculpted silhouettes, recycled metals, plant-tanned hides.</h2>
+                <p class="text-slate-300">Every accessory passes scratch, patina, and clasp stress-tests. QR tags unlock care rituals and styling prompts.</p>
+            </div>
+            <div class="flex-1 panel-stack">
+                <article class="panel">
+                    <p class="text-xs uppercase tracking-[0.3em] text-amber-200">Care</p>
+                    <h3 class="text-xl font-semibold mt-3">Velvet-lined dust sleeves</h3>
+                    <p class="text-slate-400 mt-2">Arrives ready for gifting with handwritten care cards.</p>
+                </article>
+                <article class="panel">
+                    <p class="text-xs uppercase tracking-[0.3em] text-pink-200">Tech</p>
+                    <h3 class="text-xl font-semibold mt-3">Mag-lock clasps & NFC chips</h3>
+                    <p class="text-slate-400 mt-2">Authenticate and register warranties in seconds.</p>
+                </article>
+            </div>
+        </div>
+    </section>
+
+    <section id="catalog" class="product-shell space-y-8">
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+            <div>
+                <p class="text-sm tracking-[0.4em] text-yellow-200 uppercase">Live catalog</p>
+                <h2 class="text-3xl font-semibold">Accessory vault</h2>
+                <p class="text-slate-400 text-sm" th:text="'Showing ' + ${#lists.size(products)} + ' products'">Showing 0 products</p>
+            </div>
+            <button class="cta-secondary" onclick="document.getElementById('filterSidebar').classList.add('open');document.getElementById('overlay').classList.remove('hidden');">Open filters</button>
+        </div>
+        <div th:if="${#lists.isEmpty(products)}" class="border border-dashed border-white/20 rounded-3xl p-10 text-center text-slate-400">
+            No accessories available yet. Check back soon!
+        </div>
+        <div th:if="${!#lists.isEmpty(products)}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div th:each="product : ${products}"
+                 class="product-card rounded-3xl overflow-hidden"
+                 data-product-card
+                 th:attr="data-product-id=${product.id},
+                          data-product-name=${product.name},
+                          data-product-category=${product.category},
+                          data-product-price=${product.price},
+                          data-product-stock=${product.stock},
+                          data-product-description=${product.description},
+                          data-product-image=${product.imageUrl != null ? product.imageUrl : 'https://images.unsplash.com/photo-1590658267948-76e2ae5f0866?auto=format&fit=crop&w=900&q=80'}">
+                <div class="relative overflow-hidden">
+                    <img th:src="${product.imageUrl != null ? product.imageUrl : 'https://images.unsplash.com/photo-1590658267948-76e2ae5f0866?auto=format&fit=crop&w=900&q=80'}" th:alt="${product.name}" class="w-full h-80 object-cover">
+                    <span th:if="${product.status == 'Active'}" class="badge badge-gold absolute top-4 left-4">Active</span>
+                    <span th:if="${product.status == 'Low'}" class="badge badge-gold absolute top-4 left-4">Low</span>
+                    <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent opacity-0 hover:opacity-100 transition"></div>
+                    <div class="absolute top-4 right-4 flex flex-col gap-2 opacity-0 hover:opacity-100 transition">
+                        <button class="quick-view-btn bg-white/90 text-slate-900 w-11 h-11 rounded-full" th:attr="data-product-id=${product.id}"><i class="fas fa-eye"></i></button>
+                        <button class="add-to-cart-btn bg-black/70 text-white w-11 h-11 rounded-full" th:attr="data-product-id=${product.id}"><i class="fas fa-plus"></i></button>
+                    </div>
+                </div>
+                <div class="p-5 space-y-3">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xs uppercase tracking-[0.3em] text-slate-400" th:text="${product.category}">Accessories</p>
+                            <h3 class="text-lg font-semibold" th:text="${product.name}">Product Name</h3>
+                        </div>
+                        <span class="text-xs text-slate-400" th:text="${product.stock + ' in stock'}">12 in stock</span>
+                    </div>
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <p class="text-xl font-bold" th:text="${'$' + #numbers.formatDecimal(product.price,1,'COMMA',2,'POINT')}">$0.00</p>
+                            <p class="text-xs text-slate-500" th:text="'SKU ' + ${product.sku}">SKU</p>
+                        </div>
+                        <div class="flex text-amber-300 text-sm">
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="fas fa-star"></i>
+                            <i class="far fa-star"></i>
+                        </div>
+                    </div>
+                    <p class="text-sm text-slate-400 line-clamp-2" th:text="${product.description}">Description</p>
+                    <div class="flex items-center gap-2">
+                        <span class="w-4 h-4 rounded-full bg-amber-400"></span>
+                        <span class="w-4 h-4 rounded-full bg-black"></span>
+                        <span class="w-4 h-4 rounded-full bg-rose-400"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="capsule-section space-y-6">
+        <div class="flex flex-col md:flex-row gap-8">
+            <div class="flex-1">
+                <p class="text-sm tracking-[0.4em] text-yellow-200">Lookbook</p>
+                <h2 class="text-3xl font-semibold">How collectors style StyleHub accessories</h2>
+                <p class="text-slate-400 mt-3">Layer silk scarves over tailored suits, stack lucite bangles with heirloom bracelets, or clip micro totes to belt loops for hands-free moments.</p>
+            </div>
+            <div class="flex-1 grid grid-cols-2 gap-3">
+                <div class="rounded-3xl overflow-hidden border border-white/10"><img src="https://images.unsplash.com/photo-1502823403499-6ccfcf4fb453?auto=format&fit=crop&w=600&q=80" class="h-56 w-full object-cover" alt="Look 1"></div>
+                <div class="rounded-3xl overflow-hidden border border-white/10"><img src="https://i.pinimg.com/1200x/03/ed/35/03ed358ab5c628a72a1cca4bc0b1cd80.jpg" class="h-56 w-full object-cover" alt="Look 2"></div>
+                <div class="rounded-3xl overflow-hidden border border-white/10"><img src="https://images.unsplash.com/photo-1503602642458-232111445657?auto=format&fit=crop&w=600&q=80" class="h-56 w-full object-cover" alt="Look 3"></div>
+                <div class="rounded-3xl overflow-hidden border border-white/10"><img src="https://images.unsplash.com/photo-1504593811423-6dd665756598?auto=format&fit=crop&w=600&q=80" class="h-56 w-full object-cover" alt="Look 4"></div>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer>
+    <div class="page-shell grid grid-cols-1 md:grid-cols-3 gap-10">
+        <div>
+            <h3 class="text-2xl font-semibold">StyleHub</h3>
+            <p class="text-slate-400 mt-3">Accessories tuned for longevity, crafted with small-batch ateliers.</p>
+        </div>
+        <div>
+            <p class="text-sm tracking-[0.4em] text-yellow-200">Quick links</p>
+            <ul class="mt-3 space-y-2 text-slate-300">
+                <li><a href="/women" th:href="@{/women}" class="hover:text-white">Women</a></li>
+                <li><a href="/men" th:href="@{/men}" class="hover:text-white">Men</a></li>
+                <li><a href="/offers" th:href="@{/offers}" class="hover:text-white">Offers</a></li>
+                <li><a href="/profile" th:href="@{/profile}" class="hover:text-white">Profile</a></li>
+            </ul>
+        </div>
+        <div>
+            <p class="text-sm tracking-[0.4em] text-yellow-200">Stay updated</p>
+            <p class="text-slate-400 mt-3 text-sm">Get notified when limited accessories restock.</p>
+            <div class="mt-4 flex">
+                <input type="email" placeholder="Email" class="flex-1 rounded-l-2xl bg-white/5 border border-white/15 px-4 py-3 focus:outline-none">
+                <button class="rounded-r-2xl bg-amber-400 text-slate-900 px-4">Join</button>
+            </div>
+        </div>
+    </div>
+    <p class="text-center text-slate-500 text-xs mt-8">&copy; 2024 StyleHub. All rights reserved.</p>
+</footer>
+
+<!-- Profile Panel -->
+<div id="profilePanel" class="profile-panel hidden" th:if="${currentUser != null}">
+    <div class="flex items-start justify-between mb-3">
+        <div>
+            <p class="text-xs uppercase text-slate-400">Signed in as</p>
+            <p class="text-lg font-semibold" id="profileName" th:text="${currentUser.fullName}">Ava Harper</p>
+            <p class="text-sm text-slate-400" id="profileEmail" th:text="${currentUser.email}">ava@stylehub.com</p>
+        </div>
+        <button id="closeProfileBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+    </div>
+    <div id="profileMessage" class="hidden text-sm font-medium px-4 py-3 rounded-xl border mb-3"></div>
+    <form id="profileDetailsForm" class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs uppercase text-slate-400 font-semibold">Full Name
+                <input type="text" name="fullName" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.fullName}" required>
+            </label>
+            <label class="text-xs uppercase text-slate-400 font-semibold">Email
+                <input type="email" name="email" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.email}" required>
+            </label>
+        </div>
+        <label class="text-xs uppercase text-slate-400 font-semibold">Phone
+            <input type="tel" name="phoneNumber" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" th:value="${currentUser.phoneNumber}">
+        </label>
+        <button type="submit" class="w-full bg-white/10 text-white py-2.5 rounded-xl font-semibold">Save changes</button>
+    </form>
+    <form id="passwordForm" class="space-y-3 border-t border-white/10 pt-4 mt-4">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="text-xs uppercase text-slate-400 font-semibold">Current Password
+                <input type="password" name="currentPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+            </label>
+            <label class="text-xs uppercase text-slate-400 font-semibold">New Password
+                <input type="password" name="newPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+            </label>
+        </div>
+        <label class="text-xs uppercase text-slate-400 font-semibold">Confirm Password
+            <input type="password" name="confirmPassword" class="mt-1 w-full bg-white/5 border border-white/15 rounded-xl px-4 py-2" required>
+        </label>
+        <button type="submit" class="w-full border border-white/15 text-white py-2.5 rounded-xl font-semibold">Update password</button>
+    </form>
+    <button id="logoutBtn" class="w-full mt-4 bg-red-500/20 text-red-300 py-2.5 rounded-xl font-semibold">Log Out</button>
+</div>
+
+<!-- Checkout Modal -->
+<div id="checkoutModal" class="quick-view-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-[rgba(6,10,26,.95)] border border-white/10 rounded-3xl max-w-xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <div>
+                <p class="text-xs uppercase tracking-[0.4em] text-yellow-200">Secure checkout</p>
+                <h3 class="text-2xl font-semibold">Delivery & Payment</h3>
+            </div>
+            <button id="closeCheckoutModal" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <form id="checkoutForm" class="space-y-4">
+            <label class="text-sm text-slate-300">Full Name
+                <input type="text" name="fullName" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Email
+                <input type="email" name="email" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Phone Number
+                <input type="tel" name="phoneNumber" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required>
+            </label>
+            <label class="text-sm text-slate-300">Delivery Address
+                <textarea name="deliveryAddress" rows="3" class="mt-2 w-full rounded-xl bg-white/5 border border-white/15 px-4 py-2.5" required></textarea>
+            </label>
+            <label class="text-sm text-slate-300">Payment Receipt
+                <input type="file" name="receipt" accept="image/*,application/pdf" class="mt-2 w-full rounded-xl bg-white/5 border border-dashed border-white/20 px-4 py-3" required>
+            </label>
+            <div class="flex justify-end gap-3 pt-4 border-t border-white/10">
+                <button type="button" id="cancelCheckoutModal" class="cta-secondary">Cancel</button>
+                <button type="submit" class="cta-primary">Confirm payment</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Shopping Cart Sidebar -->
+<div id="cartSidebar" class="cart-sidebar fixed top-0 right-0 h-full w-full md:w-96 shadow-2xl z-50 overflow-y-auto">
+    <div class="p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-semibold text-white">Your Cart</h3>
+            <button id="closeCartBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div id="cartItems" class="space-y-4">
+            <p class="text-sm text-slate-400 text-center py-6">Your cart is empty. Start styling your look.</p>
+        </div>
+        <div class="border-t border-white/10 pt-4 space-y-2">
+            <div class="flex justify-between text-sm"><span>Subtotal</span><span id="cartSubtotal">$0.00</span></div>
+            <div class="flex justify-between text-sm"><span>Shipping</span><span id="cartShipping">$0.00</span></div>
+            <div class="flex justify-between text-lg font-semibold"><span>Total</span><span id="cartTotal">$0.00</span></div>
+            <button id="cartCheckoutBtn" class="cta-primary w-full justify-center mt-4">Checkout</button>
+        </div>
+    </div>
+</div>
+
+<!-- Quick View Modal -->
+<div id="quickViewModal" class="quick-view-modal fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="modal-content bg-[rgba(6,10,26,.95)] border border-white/10 rounded-3xl max-w-4xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-2xl font-semibold">Quick View</h3>
+            <button id="closeQuickViewBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+            <div>
+                <img id="quickViewImage" src="https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?auto=format&fit=crop&w=900&q=80" alt="Product" class="w-full rounded-2xl">
+            </div>
+            <div class="space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <p id="quickViewCategory" class="text-xs uppercase tracking-[0.4em] text-yellow-200">Category</p>
+                        <h2 id="quickViewTitle" class="text-3xl font-semibold">Product Title</h2>
+                    </div>
+                    <span id="quickViewBadge" class="hidden px-3 py-1 rounded-full text-xs font-semibold bg-amber-400/20 text-amber-200">Badge</span>
+                </div>
+                <div class="flex items-center text-sm text-slate-400 gap-2">
+                    <div id="quickViewStars" class="flex text-amber-300"></div>
+                    <span id="quickViewReviews">(0) 0 reviews</span>
+                </div>
+                <div>
+                    <span id="quickViewPrice" class="text-3xl font-bold text-white">$0.00</span>
+                    <span id="quickViewOldPrice" class="text-lg text-slate-500 line-through ml-3 hidden">$0.00</span>
+                </div>
+                <p id="quickViewDescription" class="text-slate-300">Detailed description will appear here.</p>
+                <div>
+                    <h4 class="font-semibold mb-2">Size</h4>
+                    <div id="quickViewSizes" class="flex flex-wrap gap-2"></div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-2">Color</h4>
+                    <div id="quickViewColors" class="flex flex-wrap gap-3"></div>
+                </div>
+                <div class="flex flex-col sm:flex-row gap-4">
+                    <div class="flex border border-white/10 rounded-xl overflow-hidden">
+                        <button id="quickViewDecrease" class="px-4 py-2 text-white/70">-</button>
+                        <span id="quickViewQty" class="px-4 py-2 font-semibold">1</span>
+                        <button id="quickViewIncrease" class="px-4 py-2 text-white/70">+</button>
+                    </div>
+                    <button id="quickViewAddToCart" class="flex-1 cta-primary justify-center">Add to Cart</button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Filter Sidebar -->
+<div id="filterSidebar" class="filter-sidebar fixed top-0 left-0 h-full w-80 bg-[rgba(6,10,26,.95)] border-r border-white/10 shadow-2xl z-50 overflow-y-auto">
+    <div class="p-6 space-y-6">
+        <div class="flex justify-between items-center">
+            <h3 class="text-xl font-semibold">Filters</h3>
+            <button id="closeFilterBtn" class="text-slate-400 hover:text-white"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="space-y-5">
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-yellow-200">Category</p>
+                <div class="space-y-2 mt-3 text-slate-300">
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-amber-400">Bags</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-amber-400">Jewelry</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-amber-400">Watches</label>
+                    <label class="flex items-center gap-2"><input type="checkbox" class="rounded text-amber-400">Scarves</label>
+                </div>
+            </div>
+            <div>
+                <p class="text-sm uppercase tracking-[0.3em] text-yellow-200">Price</p>
+                <div class="space-y-2 mt-3 text-slate-300">
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-amber-400">Under $50</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-amber-400">$50 - $100</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-amber-400">$100 - $200</label>
+                    <label class="flex items-center gap-2"><input type="radio" name="price" class="text-amber-400">$200+</label>
+                </div>
+            </div>
+        </div>
+        <div class="flex gap-3 pt-4">
+            <button class="cta-primary flex-1 justify-center">Apply</button>
+            <button class="cta-secondary flex-1 justify-center">Reset</button>
+        </div>
+    </div>
+</div>
+
+<div id="overlay" class="fixed inset-0 bg-black/70 z-40 hidden"></div>
+
+<script>
+    window.stylehubConfig = {
+        defaultVariants: {
+            sizes: ['OS'],
+            colors: [
+                { name: 'Gold', value: '#fbbf24' },
+                { name: 'Onyx', value: '#0f172a' },
+                { name: 'Ivory', value: '#f8fafc' }
+            ]
+        },
+        shippingRate: 5.99
+    };
+</script>
+<script src="/js/shop-core.js"></script>
+</body>
+</html>
